@@ -1,15 +1,12 @@
 #!/bin/bash -ex
 
 clean_tempdir () {
-    rm -f "$tempdir/test_libclang.c" "$tempdir/test_libclang.o" \
-       "$tempdir/test_libclang"
+    rm -f "$tempdir/test_libclang.c" "$tempdir/test_libclang.o"        "$tempdir/test_libclang"
     rmdir "$tempdir"
 }
 
-maximum_version=18
-
 shopt -s nullglob
-for version in default $(seq $maximum_version -1 3); do
+for version in default $(seq 18 -1 3); do
     if [ "$version" = default ]; then
         for kind in system brew none; do
             case $kind in
@@ -25,9 +22,7 @@ for version in default $(seq $maximum_version -1 3); do
             esac
             llvm_version="$($llvm_config --version)" || continue
             next_version=$((maximum_version + 1))
-            if [\
-                $(printf "${llvm_version%%.*}\n$next_version" | sort -n | head -n1)\
-                    = $next_version ]; then
+            if [                $(printf "${llvm_version%%.*}\n$next_version" | sort -n | head -n1)                    = $next_version ]; then
                 continue
             fi
             break
@@ -40,15 +35,7 @@ for version in default $(seq $maximum_version -1 3); do
            brew_llvm_config="$(brew --cellar llvm)"/${version}*/bin/llvm-config || true
            brew_llvm_config_at="$(brew --cellar llvm@${version})"/${version}*/bin/llvm-config || true
         fi
-        for llvm_config in \
-            llvm-config-${version} llvm-config-${version}.0 \
-            llvm-config${version}0 llvm-config${version} \
-            llvm-config-${version}-32 llvm-config-${version}-64 \
-            llvm-config-mp-$version \
-            llvm-config-mp-${version}.0 $brew_llvm_config $brew_llvm_config_at \
-            /usr/lib64/llvm/${version}/bin/llvm-config \
-            /usr/lib/llvm/${version}/bin/llvm-config \
-            /usr/lib/llvm${version}/bin/llvm-config; do
+        for llvm_config in             llvm-config-${version} llvm-config-${version}.0             llvm-config${version}0 llvm-config${version}             llvm-config-${version}-32 llvm-config-${version}-64             llvm-config-mp-$version             llvm-config-mp-${version}.0 $brew_llvm_config $brew_llvm_config_at             /usr/lib64/llvm/${version}/bin/llvm-config             /usr/lib/llvm/${version}/bin/llvm-config             /usr/lib/llvm${version}/bin/llvm-config; do
             llvm_config="$(command -v $llvm_config)" || continue
             llvm_version="$($llvm_config --version)" || continue
             break
@@ -89,11 +76,8 @@ main(int argc, char *argv[])
 EOF
 
     CC=cc
-    if "$CC" -o "$tempdir/test_libclang.o" -c $LLVM_CFLAGS \
-        "$tempdir/test_libclang.c" &&
-      "$CC" -o "$tempdir/test_libclang" \
-          $LLVM_LDFLAGS "$tempdir/test_libclang.o" \
-          "-lclang" "-Wl,-rpath,$LLVM_LIBDIR" &&
+    if "$CC" -o "$tempdir/test_libclang.o" -c $LLVM_CFLAGS         "$tempdir/test_libclang.c" &&
+      "$CC" -o "$tempdir/test_libclang"           $LLVM_LDFLAGS "$tempdir/test_libclang.o"           "-lclang" "-Wl,-rpath,$LLVM_LIBDIR" &&
       "$tempdir/test_libclang"; then
         true
     else
@@ -103,11 +87,7 @@ EOF
 
     clean_tempdir
     checksum=
-    for hasher in \
-        "sha512:sha512sum" \
-        "sha512:shasum -a 512" \
-        "md5:md5sum" \
-        "md5:md5 -q"; do
+    for hasher in         "sha512:sha512sum"         "sha512:shasum -a 512"         "md5:md5sum"         "md5:md5 -q"; do
         hasher_output=$(${hasher#*:} "$llvm_config") || continue
         checksum="${hasher%%:*}=${hasher_output%% *}"
         break
@@ -127,5 +107,5 @@ EOF
     exit 0
 done
 
-echo "Error: No usable version of LLVM <=15.0.x found."
+echo "Error: No usable version of LLVM <=18.0.x found."
 exit 1

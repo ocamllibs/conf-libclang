@@ -14,25 +14,20 @@ depends: [
   "conf-bash" {build}
 ]
 depexts: [
-  ["llvm@18"] {os = "macos"}
-  ["llvm18" "clang18"] {os-distribution = "arch"}
-  ["libclang-18-dev" "libclang-cpp18-dev" "llvm-18-dev"]
-    {(os-distribution = "ubuntu" & os-version >= "24.04")}
-  ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
-    {(os-distribution = "ubuntu" & os-version >= "23.10")}
+  ["llvm@16"] {os = "macos"}
+  ["llvm16" "clang16"] {os-distribution = "arch"}
   ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
     {(os-distribution = "ubuntu" & os-version >= "23.04")}
   ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
-    {(os-distribution = "ubuntu" & os-version >= "22.10")}
+    {(os-distribution = "ubuntu" & os-version = "22.10")}
   ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
-    {(os-distribution = "debian" & os-version >= "12") |
-     (os-distribution = "ubuntu" & os-version = "22.04")}
-  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
-     os-distribution = "debian" & os-version >= "11"}
+    {(os-distribution = "ubuntu" & os-version = "22.04")}
   ["libclang-dev" "llvm-dev"] {
      (os-family = "debian" | os-family = "ubuntu") &
      !(os-distribution = "debian" & os-version >= "11") &
      !(os-distribution = "ubuntu" & os-version >= "22.04")}
+  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
+     os-distribution = "debian" & os-version >= "11"}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
@@ -41,7 +36,7 @@ depexts: [
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
-  ["devel/llvm15"] {os = "freebsd"}
+  ["devel/llvm16"] {os = "freebsd"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
 ]
 x-ci-accept-failures: [
@@ -53,7 +48,7 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
 extra-files: [[
-  "configure.sh" "sha512=29f74752d0c7e5cce0b6b9de0f83dc904326b588523f04d0c229ea79e2b63db0767ea50dc2da7160d4832f5a6a16e0614a0f2a352a54852f56ee1263ff6cbe75"
+  "configure.sh" "sha512=62a99e7e41e7d344e5bbf591e26ff482bf6d69b00ad1f7bdadd582be757d39947e0b433845bf06031731e494094174027f266f2301ae8eb805af793971065c6f"
 ]]
-synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 18.0.x)"
+synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 16.0.x)"
 flags: conf
