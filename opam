@@ -4,13 +4,35 @@ authors: "The LLVM team"
 homepage: "http://llvm.org"
 bug-reports: "https://llvm.org/bugs/"
 license: "MIT"
+build-env: [
+  [HOMEBREW_NO_AUTO_UPDATE = "1"]
+]
 build: [
   ["bash" "-ex" "configure.sh" version]
 ]
+depends: [
+  "conf-bash" {build}
+]
 depexts: [
-  ["llvm"] {os = "macos"}
-  ["llvm" "clang"] {os-distribution = "arch"}
-  ["libclang-dev" "llvm-dev"] {os-family = "debian"}
+  ["llvm@18"] {os = "macos"}
+  ["llvm18" "clang18"] {os-distribution = "arch"}
+  ["libclang-18-dev" "libclang-cpp18-dev" "llvm-18-dev"]
+    {(os-distribution = "ubuntu" & os-version >= "24.04")}
+  ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
+    {(os-distribution = "ubuntu" & os-version >= "23.10")}
+  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
+    {(os-distribution = "ubuntu" & os-version >= "23.04")}
+  ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
+    {(os-distribution = "ubuntu" & os-version >= "22.10")}
+  ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
+    {(os-distribution = "debian" & os-version >= "12") |
+     (os-distribution = "ubuntu" & os-version = "22.04")}
+  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
+     os-distribution = "debian" & os-version >= "11"}
+  ["libclang-dev" "llvm-dev"] {
+     (os-family = "debian" | os-family = "ubuntu") &
+     !(os-distribution = "debian" & os-version >= "11") &
+     !(os-distribution = "ubuntu" & os-version >= "22.04")}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
@@ -18,18 +40,20 @@ depexts: [
     {os-distribution = "fedora"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
-  ["llvm-clang-devel"] {os-family = "suse"}
-  ["devel/llvm13"] {os = "freebsd"}
+  ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
+  ["devel/llvm15"] {os = "freebsd"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
   "alpine-3.13" # unavailable system package 'llvm-dev'
   "alpine-3.14" # unavailable system package 'llvm-dev'
+  "alpine-3.15" # unavailable system package 'llvm-dev'
+  "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
 extra-files: [[
-  "configure.sh" "sha512=cf8fa28425093e130e701ff10652459fbe176163da37c726e5037b6a9f8ae4050af382ba4b426ea2fd839acdfdf03a9e1eb2eb14c2d74470cd5c0cf1071213c9"
+  "configure.sh" "sha512=29f74752d0c7e5cce0b6b9de0f83dc904326b588523f04d0c229ea79e2b63db0767ea50dc2da7160d4832f5a6a16e0614a0f2a352a54852f56ee1263ff6cbe75"
 ]]
-synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 14.0.x)"
+synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 18.0.x)"
 flags: conf
