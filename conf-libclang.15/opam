@@ -2,23 +2,25 @@ opam-version: "2.0"
 maintainer: "Thierry Martinez <martinez@nsup.org>"
 authors: "The LLVM team"
 homepage: "http://llvm.org"
-bug-reports: "https://llvm.org/bugs/"
+bug-reports: "https://github.com/thierry-martinez/conf-libclang"
 license: "MIT"
 build-env: [
   [HOMEBREW_NO_AUTO_UPDATE = "1"]
 ]
 build: [
-  ["bash" "-ex" "configure.sh" version]
+  ["ocamlfind" "ocamlopt" "-package" "unix,stdcompat" "-linkpkg" "-o" "configure" "-I" "files/" "files/utils.ml" "files/configure.ml"]
+  ["./configure" "15"]
 ]
 depends: [
-  "conf-bash" {build}
+  "ocamlfind" {build}
+  "stdcompat" {build}
 ]
 depexts: [
   ["llvm@15"] {os = "macos"}
   ["llvm15" "clang15"] {os-distribution = "arch"}
-  ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
+    ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
     {(os-distribution = "ubuntu" & os-version >= "22.10")}
-  ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
+    ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
     {(os-distribution = "ubuntu" & os-version = "22.04")}
   ["libclang-dev" "llvm-dev"] {
      (os-family = "debian" | os-family = "ubuntu") &
@@ -34,8 +36,8 @@ depexts: [
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
-  ["devel/llvm15"] {os = "freebsd"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
+  ["devel/llvm15"] {os = "freebsd"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
@@ -45,8 +47,9 @@ x-ci-accept-failures: [
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
-extra-files: [[
-  "configure.sh" "sha512=054acefc10b4426d1f3478269e58bbf22b924d7ec76a9d0bbde2f75ac5d13bbb9cac7d50b66a7bdb503b499d897b3506074e37d5276c0c47196547e023b07ee7"
-]]
+extra-files: [
+  ["utils.ml" "sha512=4f133249088dc240084b57f94af865e656102a8f3a1c517140dbf86e5c6b84a03a3c3f4c32b6814f4b3eb47366daa48b7cea31f8fd2bd9d4c93afadb5e274d1f"]
+  ["configure.ml" "sha512=66e50ec2bf5153e166c10b89118e8630f16609abae7edf84977e9e89796bcefe621780fb4f3fb7191e5597e813557290693e93270e969506ee29559a6cb199a1"]
+]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 15.0.x)"
 flags: conf

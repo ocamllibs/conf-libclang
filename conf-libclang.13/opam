@@ -2,16 +2,18 @@ opam-version: "2.0"
 maintainer: "Thierry Martinez <martinez@nsup.org>"
 authors: "The LLVM team"
 homepage: "http://llvm.org"
-bug-reports: "https://llvm.org/bugs/"
+bug-reports: "https://github.com/thierry-martinez/conf-libclang"
 license: "MIT"
 build-env: [
   [HOMEBREW_NO_AUTO_UPDATE = "1"]
 ]
 build: [
-  ["bash" "-ex" "configure.sh" version]
+  ["ocamlfind" "ocamlopt" "-package" "unix,stdcompat" "-linkpkg" "-o" "configure" "-I" "files/" "files/utils.ml" "files/configure.ml"]
+  ["./configure" "13"]
 ]
 depends: [
-  "conf-bash" {build}
+  "ocamlfind" {build}
+  "stdcompat" {build}
 ]
 depexts: [
   ["llvm@13"] {os = "macos"}
@@ -29,8 +31,8 @@ depexts: [
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
-  ["devel/llvm13"] {os = "freebsd"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
+  ["devel/llvm13"] {os = "freebsd"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
@@ -40,8 +42,9 @@ x-ci-accept-failures: [
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
-extra-files: [[
-  "configure.sh" "sha512=6101f57c99115c4cfe784d7694f0d6e57e768fe53af378071f4563f4f2e4b3c0c01f05549f9c168dcf565fe5d186db18f514d883f8fcdb0d84d8525d4093d05f"
-]]
+extra-files: [
+  ["utils.ml" "sha512=4f133249088dc240084b57f94af865e656102a8f3a1c517140dbf86e5c6b84a03a3c3f4c32b6814f4b3eb47366daa48b7cea31f8fd2bd9d4c93afadb5e274d1f"]
+  ["configure.ml" "sha512=66e50ec2bf5153e166c10b89118e8630f16609abae7edf84977e9e89796bcefe621780fb4f3fb7191e5597e813557290693e93270e969506ee29559a6cb199a1"]
+]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 13.0.x)"
 flags: conf

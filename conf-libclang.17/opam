@@ -2,27 +2,29 @@ opam-version: "2.0"
 maintainer: "Thierry Martinez <martinez@nsup.org>"
 authors: "The LLVM team"
 homepage: "http://llvm.org"
-bug-reports: "https://llvm.org/bugs/"
+bug-reports: "https://github.com/thierry-martinez/conf-libclang"
 license: "MIT"
 build-env: [
   [HOMEBREW_NO_AUTO_UPDATE = "1"]
 ]
 build: [
-  ["bash" "-ex" "configure.sh" version]
+  ["ocamlfind" "ocamlopt" "-package" "unix,stdcompat" "-linkpkg" "-o" "configure" "-I" "files/" "files/utils.ml" "files/configure.ml"]
+  ["./configure" "17"]
 ]
 depends: [
-  "conf-bash" {build}
+  "ocamlfind" {build}
+  "stdcompat" {build}
 ]
 depexts: [
   ["llvm@17"] {os = "macos"}
   ["llvm17" "clang17"] {os-distribution = "arch"}
-  ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
+    ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
     {(os-distribution = "ubuntu" & os-version >= "23.10")}
-  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
+    ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
     {(os-distribution = "ubuntu" & os-version = "23.04")}
-  ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
+    ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
     {(os-distribution = "ubuntu" & os-version = "22.10")}
-  ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
+    ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
     {(os-distribution = "ubuntu" & os-version = "22.04")}
   ["libclang-dev" "llvm-dev"] {
      (os-family = "debian" | os-family = "ubuntu") &
@@ -38,8 +40,8 @@ depexts: [
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
-  ["devel/llvm17"] {os = "freebsd"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
+  ["devel/llvm17"] {os = "freebsd"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
@@ -49,8 +51,9 @@ x-ci-accept-failures: [
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
-extra-files: [[
-  "configure.sh" "sha512=f173b04bee917121c3d4c92ece9d046a89c88266e603a9d4326982ddc9c363a4d65f33c6e228c6853071c7032e12d227002e0bde637f009bf9faae68cdead143"
-]]
+extra-files: [
+  ["utils.ml" "sha512=4f133249088dc240084b57f94af865e656102a8f3a1c517140dbf86e5c6b84a03a3c3f4c32b6814f4b3eb47366daa48b7cea31f8fd2bd9d4c93afadb5e274d1f"]
+  ["configure.ml" "sha512=66e50ec2bf5153e166c10b89118e8630f16609abae7edf84977e9e89796bcefe621780fb4f3fb7191e5597e813557290693e93270e969506ee29559a6cb199a1"]
+]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 17.0.x)"
 flags: conf
