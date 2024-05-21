@@ -26,12 +26,15 @@ let find_brew_llvm_config_version (version: int): string option =
        | [] -> None in
   List.find_map predicat [Printf.sprintf "llvm@%d" version; "llvm"]
 
+let split_command_args cmdline =
+  List.filter (fun s -> s <> "") (String.split_on_char ' ' cmdline)
+
 let check_llvm_usability llvm_config =
   let llvm_cflags = Utils.line_of_command (Filename.quote_command llvm_config ["--cflags"]) in
   let llvm_ldflags = Utils.line_of_command (Filename.quote_command llvm_config ["--ldflags"]) in
   let llvm_libdir = Utils.line_of_command (Filename.quote_command llvm_config ["--libdir"]) in
-  let llvm_cflags_list = String.split_on_char ' ' llvm_cflags in
-  let llvm_ldflags_list = String.split_on_char ' ' llvm_ldflags in
+  let llvm_cflags_list = split_command_args llvm_cflags in
+  let llvm_ldflags_list = split_command_args llvm_ldflags in
   let predicate cflag =
     cflag <> "-Wstring-conversion" && (*  Filter -Wstring-conversion for OpenSUSE *)
       cflag <> "-Werror=unguarded-availability-new" &&
@@ -42,7 +45,7 @@ let check_llvm_usability llvm_config =
       let source_code = Filename.concat temp_dir "test_libclang.c" in
       Out_channel.with_open_text source_code (fun oc ->
           Out_channel.output_string oc {|
-#include <clang-c/Index.h>
+                                        #include <clang-c/Index.h>
 #include <stdlib.h>
 
 int
