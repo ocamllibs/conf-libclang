@@ -74,6 +74,9 @@ type hasher = {
     arguments: string list;
   }
 
+let opam_hash_string hasher hash =
+  Printf.sprintf "%s=%s" hasher hash
+
 let hash_file (filename: string): string =
   let try_hasher (hasher: hasher) =
     match line_of_command (Filename.quote_command hasher.command (hasher.arguments @ [filename])) with
@@ -81,7 +84,7 @@ let hash_file (filename: string): string =
     | result ->
        let first_space_index = String.index result ' ' in
        let hash = String.sub result 0 first_space_index in
-       Some (Printf.sprintf "%s=%s" hasher.prefix hash) in
+       Some (opam_hash_string hasher.prefix hash) in
   match
     List.find_map try_hasher [
         { prefix = "sha512"; command = "sha512sum"; arguments = [] };
@@ -90,5 +93,5 @@ let hash_file (filename: string): string =
         { prefix = "md5"; command = "md5"; arguments = ["-q"] }
       ]
   with
-  | None -> failwith "Unable to find a hasher"
+  | None -> opam_hash_string "md5" (Digest.file filename)
   | Some hash -> hash

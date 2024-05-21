@@ -43,7 +43,7 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
 extra-files: [
-  ["utils.ml" "sha512=bf4849140168efc1b4e9ce5d39608c63a82e902df0e58d491477bb72b77f30bf6355ad10d5dc2450e5720edf9630873aeedfbf1e0ff7fc60404a1749fd85efb0"]
+  ["utils.ml" "sha512=6b50562d20ad35296afda0800d43b0688fb09eabc79d9d1f5f9983788282ce525ffa623a0593fedcd96f199923b024f29766153a143305893cd0116718df298b"]
   ["configure.ml" "sha512=5324fa4a541fd5da3649d435186e4990f039627c95f9fdb00be2606833f9e04939a84d741164d339f80f7f42a0f9db3a774417e2024ef0d6ba6bd39e2e388b5e"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 10.0.x)"
