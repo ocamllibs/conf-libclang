@@ -23,8 +23,15 @@ let with_open_process_in command f =
      Printf.eprintf "%s\n" (Format.asprintf "%a" format_process_status ps);
      failwith (Format.asprintf "%s: %a" command format_process_status ps)
 
+(* temp_dir is missing in stdcompat.19 *)
+let temp_dir prefix suffix =
+  let path = Filename.temp_file prefix suffix in
+  Sys.remove path;
+  Sys.mkdir path 0o700;
+  path
+
 let with_temp_dir prefix suffix f =
-  let temp_dir = Filename.temp_dir prefix suffix in
+  let temp_dir = temp_dir prefix suffix in
   Fun.protect (fun () -> f temp_dir)
     ~finally:(fun () ->
       let remove_file filename =

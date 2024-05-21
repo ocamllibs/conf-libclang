@@ -8,7 +8,7 @@ build-env: [
   [HOMEBREW_NO_AUTO_UPDATE = "1"]
 ]
 build: [
-  ["ocamlfind" "ocamlopt" "-package" "unix,stdcompat" "-linkpkg" "-o" "configure" "-I" "files/" "files/utils.ml" "files/configure.ml"]
+  ["ocamlfind" "ocamlopt" "-package" "unix,stdcompat" "-linkpkg" "-o" "configure" "utils.ml" "configure.ml"]
   ["./configure" "17"]
 ]
 depends: [
@@ -52,7 +52,7 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 ]
 extra-files: [
-  ["utils.ml" "sha512=4f133249088dc240084b57f94af865e656102a8f3a1c517140dbf86e5c6b84a03a3c3f4c32b6814f4b3eb47366daa48b7cea31f8fd2bd9d4c93afadb5e274d1f"]
+  ["utils.ml" "sha512=7e578b7c4b5cbf10b0147103521313511c027aa7bcaee2876785293c1e7fc74523456067e508db934fc46f886b6708d347629bcecf51d98196657f8347a0c590"]
   ["configure.ml" "sha512=66e50ec2bf5153e166c10b89118e8630f16609abae7edf84977e9e89796bcefe621780fb4f3fb7191e5597e813557290693e93270e969506ee29559a6cb199a1"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 17.0.x)"
