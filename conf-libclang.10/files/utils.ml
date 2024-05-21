@@ -39,8 +39,16 @@ let with_temp_dir prefix suffix f =
       Array.iter remove_file (Sys.readdir temp_dir);
       Sys.rmdir temp_dir)
 
+(* input_lines is missing in stdcompat.19 *)
+let input_lines ic =
+  let rec aux accu =
+    match Stdlib.input_line ic with
+    | line -> aux (line :: accu)
+    | exception End_of_file -> List.rev accu in
+  aux []
+
 let lines_of_command (command: string): string list =
-  with_open_process_in command In_channel.input_lines
+  with_open_process_in command input_lines
 
 let line_of_command (command: string): string =
   match lines_of_command command with
