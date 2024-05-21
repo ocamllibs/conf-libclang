@@ -46,7 +46,7 @@ build: [
 ]
 depends: [
   "ocamlfind" {build}
-  "stdcompat" {build}
+  "stdcompat" {build & >= "19"}
 ]
 depexts: [
 |} version);

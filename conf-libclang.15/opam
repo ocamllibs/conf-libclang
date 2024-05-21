@@ -13,7 +13,7 @@ build: [
 ]
 depends: [
   "ocamlfind" {build}
-  "stdcompat" {build}
+  "stdcompat" {build & >= "19"}
 ]
 depexts: [
   ["llvm@15"] {os = "macos"}
