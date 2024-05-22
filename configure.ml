@@ -46,7 +46,7 @@ let list_find_brew_llvm_config_version (version : int) :
 let split_command_args cmdline =
   List.filter (fun s -> s <> "") (String.split_on_char ' ' cmdline)
 
-let check_llvm_usability llvm_config =
+let check_llvm_usability version_major llvm_config =
   let llvm_cflags =
     Utils.line_of_command (Filename.quote_command llvm_config [ "--cflags" ])
   in
@@ -71,7 +71,7 @@ let check_llvm_usability llvm_config =
       Out_channel.with_open_text source_code (fun oc ->
           Out_channel.output_string oc
             {|
-                                        #include <clang-c/Index.h>
+#include <clang-c/Index.h>
 #include <stdlib.h>
 
 int
@@ -88,11 +88,24 @@ main(int argc, char *argv[])
         (Filename.quote_command "cc"
            ([ "-o"; object_file; "-c" ] @ llvm_cflags_list @ [ source_code ]))
         ignore;
-      Utils.with_open_process_in
-        (Filename.quote_command "cc"
-           ([ "-o"; executable_file ] @ llvm_ldflags_list
-           @ [ object_file; "-lclang"; "-Wl,-rpath," ^ llvm_libdir ]))
-        ignore;
+      (try
+         Utils.with_open_process_in
+           (Filename.quote_command "cc"
+              ([ "-o"; executable_file ] @ llvm_ldflags_list
+              @ [ object_file; "-lclang"; "-Wl,-rpath," ^ llvm_libdir ]))
+           ignore
+       with Failure _ ->
+         (* On Ubuntu 23.04, libclang.so is a dead symbolic link,
+            but we can link to libclang-16.so.1 *)
+         Utils.with_open_process_in
+           (Filename.quote_command "cc"
+              ([ "-o"; executable_file ] @ llvm_ldflags_list
+              @ [
+                  object_file;
+                  Printf.sprintf "-l:libclang-%d.so.1" version_major;
+                  "-Wl,-rpath," ^ llvm_libdir;
+                ]))
+           ignore);
       Utils.with_open_process_in executable_file ignore)
 
 type config = { llvm_config : string; llvm_version : string }
@@ -122,7 +135,7 @@ let check_version maximum_version find_llvm_config =
       | llvm_version ->
           let version_major = Scanf.sscanf llvm_version "%d." Fun.id in
           if version_major <= maximum_version then
-            match check_llvm_usability llvm_config with
+            match check_llvm_usability version_major llvm_config with
             | () -> Some { llvm_config; llvm_version }
             | exception Failure _ -> None
           else None)

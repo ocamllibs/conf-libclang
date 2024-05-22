@@ -16,13 +16,9 @@ depends: [
   "stdcompat" {build & >= "19"}
 ]
 depexts: [
-  ["llvm@11"] {os = "macos"}
   ["llvm11" "clang11"] {os-distribution = "arch"}
-  ["libclang-dev" "llvm-dev"] {
-     (os-family = "debian" | os-family = "ubuntu") &
-     !(os-distribution = "debian" & os-version >= "11")}
-  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
-     os-distribution = "debian" & os-version >= "11"}
+  ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "11" }
+  ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
@@ -41,10 +37,13 @@ x-ci-accept-failures: [
   "alpine-3.15" # unavailable system package 'llvm-dev'
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
+  "macos-homebrew" # llvm@n is not available
+  "debian-12" # libclang-n-dev is not available
+  "debian-13" # libclang-n-dev is not available
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
-  ["configure.ml" "sha512=96f8c73d297693a366b0df5c70f03b02f3f3f0e224110fc6564bc9d21de2ef433b777478abaddf52780541206f9de97a923553b1a519cca542db6552fb3fb641"]
+  ["configure.ml" "sha512=1ab38bbb9b1e52f15f5269a7df7dbc73f10e4d1bf55e763bb68173855535bf328dfa7bbe8328615a25b1ef2e60244210aec3646c265d9dace3995499a9b2e143"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 11.0.x)"
 flags: conf

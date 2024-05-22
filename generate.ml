@@ -25,9 +25,62 @@ let add_ubuntu_depext buffer opam_file_version depext_version ubuntu_version =
     begin
       let op = if opam_file_version = depext_version then ">=" else "=" in
       Buffer.add_string buffer (Printf.sprintf {|    ["libclang-%d-dev" "libclang-cpp%d-dev" "llvm-%d-dev"]
-    {(os-distribution = "ubuntu" & os-version %s "%s")}
+    {os-distribution = "ubuntu" & os-version %s "%s"}
 |} depext_version depext_version depext_version op ubuntu_version);
     end
+
+type version_info = {
+  clang : int;
+  packages : string list;
+}
+
+let find_last_version_available upperbound list =
+  match List.filter (fun info -> info.clang <= upperbound) list with
+  | [] -> None
+  | hd :: tl ->
+    let max_version =
+      List.fold_left (fun info info' -> if info.clang > info'.clang then info else info') hd tl in
+    Some max_version.packages
+
+type debian_version_info = {
+  debian : int;
+  version_info : version_info list;
+}
+
+let debian_packages version =
+  { clang = version;
+    packages = List.map (fun pattern -> Printf.sprintf pattern version)
+        ["libclang-%d-dev"; "libclang-cpp%d-dev"; "llvm-%d-dev"] }
+
+let debian_version_table = [
+  { debian = 10; version_info = [
+    { clang = 7; packages = ["libclang-7-dev"; "llvm-7-dev"] };
+    debian_packages 11;
+    debian_packages 13]};
+  { debian = 11; version_info = List.map debian_packages [11; 13; 16] };
+  { debian = 12; version_info = List.map debian_packages [14; 15; 16] };
+  { debian = 13; version_info = List.map debian_packages [15; 16; 17] };
+]
+
+let quote_packages packages =
+  String.concat " " (List.map (fun package -> Printf.sprintf {|"%s"|} package) packages)
+
+let add_debian_depext buffer version : unit =
+  let versions =
+    List.map (fun info -> info.debian, find_last_version_available version info.version_info)
+      (List.sort (fun v v' -> compare v'.debian v.debian) debian_version_table) in
+  match versions with
+  | [] -> assert false
+  | (max_version, packages) :: tl ->
+    packages |> Option.iter (fun packages ->
+      Printf.bprintf buffer {|  [%s] { os-distribution = "debian" & os-version >= "%d" }
+|}
+        (quote_packages packages) max_version);
+    tl |> List.iter (fun (version, packages) ->
+      packages |> Option.iter (fun packages ->
+        Printf.bprintf buffer {|  [%s] { os-distribution = "debian" & os-version = "%d" }
+|}
+          (quote_packages packages) version))
 
 let generate_opam_file infos opam_file version =
   let buffer = Buffer.create 1024 in
@@ -50,32 +103,19 @@ depends: [
 ]
 depexts: [
 |} version);
-  Buffer.add_string buffer (Printf.sprintf {|  ["llvm@%d"] {os = "macos"}
-  ["llvm%d" "clang%d"] {os-distribution = "arch"}
-|} version version version);
+  if version >= 12 then
+    (* brew: llvm@9 and llvm@11 are disabled and llvm@10 does not exist *)
+    Buffer.add_string buffer (Printf.sprintf {|  ["llvm@%d"] {os = "macos"}
+|} version);
+  Buffer.add_string buffer (Printf.sprintf {|  ["llvm%d" "clang%d"] {os-distribution = "arch"}
+|} version version);
   add_ubuntu_depext buffer version 18 "24.04";
   add_ubuntu_depext buffer version 17 "23.10";
   add_ubuntu_depext buffer version 16 "23.04";
   add_ubuntu_depext buffer version 15 "22.10";
   add_ubuntu_depext buffer version 14 "22.04";
-  if version < 14 then
-    begin
-      Buffer.add_string buffer {|  ["libclang-dev" "llvm-dev"] {
-     (os-family = "debian" | os-family = "ubuntu") &
-     !(os-distribution = "debian" & os-version >= "11")}
-|}
-    end
-  else
-    begin
-      Buffer.add_string buffer {|  ["libclang-dev" "llvm-dev"] {
-     (os-family = "debian" | os-family = "ubuntu") &
-     !(os-distribution = "debian" & os-version >= "11") &
-     !(os-distribution = "ubuntu" & os-version >= "22.04")}
-|}
-    end;
-  Buffer.add_string buffer {|  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
-     os-distribution = "debian" & os-version >= "11"}
-  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
+  add_debian_depext buffer version;
+  Buffer.add_string buffer {|  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
   ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
@@ -85,8 +125,12 @@ depexts: [
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
 |};
-  Buffer.add_string buffer (Printf.sprintf {|  ["devel/llvm%d"] {os = "freebsd"}
+  if version >= 11 then
+    begin
+      (* no devel/llvm10 on FreeBSD *)
+      Buffer.add_string buffer (Printf.sprintf {|  ["devel/llvm%d"] {os = "freebsd"}
 |} version);
+    end;
   Buffer.add_string buffer {|]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
@@ -95,7 +139,23 @@ x-ci-accept-failures: [
   "alpine-3.15" # unavailable system package 'llvm-dev'
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
-]
+|};
+  if version < 11 then
+    Buffer.add_string buffer {|  "freebsd" # no devel/llvm10
+|};
+  if version < 12 then
+    Buffer.add_string buffer {|  "macos-homebrew" # llvm@n is not available
+|};
+  if version < 11 then
+    Buffer.add_string buffer {|  "debian-11" # libclang-n-dev is not available
+|};
+  if version < 14 then
+    Buffer.add_string buffer {|  "debian-12" # libclang-n-dev is not available
+|};
+  if version < 15 then
+    Buffer.add_string buffer {|  "debian-13" # libclang-n-dev is not available
+|};
+  Buffer.add_string buffer {|]
 extra-files: [
 |};
   let add_extra_file filename hash =

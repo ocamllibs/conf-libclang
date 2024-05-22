@@ -19,17 +19,15 @@ depexts: [
   ["llvm@16"] {os = "macos"}
   ["llvm16" "clang16"] {os-distribution = "arch"}
     ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
-    {(os-distribution = "ubuntu" & os-version >= "23.04")}
+    {os-distribution = "ubuntu" & os-version >= "23.04"}
     ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
-    {(os-distribution = "ubuntu" & os-version = "22.10")}
+    {os-distribution = "ubuntu" & os-version = "22.10"}
     ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
-    {(os-distribution = "ubuntu" & os-version = "22.04")}
-  ["libclang-dev" "llvm-dev"] {
-     (os-family = "debian" | os-family = "ubuntu") &
-     !(os-distribution = "debian" & os-version >= "11") &
-     !(os-distribution = "ubuntu" & os-version >= "22.04")}
-  ["libclang-dev" "libclang-cpp-dev" "llvm-dev"] {
-     os-distribution = "debian" & os-version >= "11"}
+    {os-distribution = "ubuntu" & os-version = "22.04"}
+  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"] { os-distribution = "debian" & os-version >= "13" }
+  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"] { os-distribution = "debian" & os-version = "12" }
+  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"] { os-distribution = "debian" & os-version = "11" }
+  ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
@@ -51,7 +49,7 @@ x-ci-accept-failures: [
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
-  ["configure.ml" "sha512=96f8c73d297693a366b0df5c70f03b02f3f3f0e224110fc6564bc9d21de2ef433b777478abaddf52780541206f9de97a923553b1a519cca542db6552fb3fb641"]
+  ["configure.ml" "sha512=1ab38bbb9b1e52f15f5269a7df7dbc73f10e4d1bf55e763bb68173855535bf328dfa7bbe8328615a25b1ef2e60244210aec3646c265d9dace3995499a9b2e143"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 16.0.x)"
 flags: conf
