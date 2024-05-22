@@ -88,21 +88,24 @@ main(int argc, char *argv[])
         (Filename.quote_command "cc"
            ([ "-o"; object_file; "-c" ] @ llvm_cflags_list @ [ source_code ]))
         ignore;
-      begin try
-          Utils.with_open_process_in
-            (Filename.quote_command "cc"
-               ([ "-o"; executable_file ] @ llvm_ldflags_list
-                @ [ object_file; "-lclang"; "-Wl,-rpath," ^ llvm_libdir ]))
-            ignore
-        with Failure _ ->
-          (* On Ubuntu 23.04, libclang.so is a dead symbolic link,
-             but we can link to libclang-16.so.1 *)
-          Utils.with_open_process_in
-            (Filename.quote_command "cc"
-               ([ "-o"; executable_file ] @ llvm_ldflags_list
-                @ [ object_file; Printf.sprintf "-l:libclang-%d.so.1" version_major; "-Wl,-rpath," ^ llvm_libdir ]))
-            ignore
-      end;
+      (try
+         Utils.with_open_process_in
+           (Filename.quote_command "cc"
+              ([ "-o"; executable_file ] @ llvm_ldflags_list
+              @ [ object_file; "-lclang"; "-Wl,-rpath," ^ llvm_libdir ]))
+           ignore
+       with Failure _ ->
+         (* On Ubuntu 23.04, libclang.so is a dead symbolic link,
+            but we can link to libclang-16.so.1 *)
+         Utils.with_open_process_in
+           (Filename.quote_command "cc"
+              ([ "-o"; executable_file ] @ llvm_ldflags_list
+              @ [
+                  object_file;
+                  Printf.sprintf "-l:libclang-%d.so.1" version_major;
+                  "-Wl,-rpath," ^ llvm_libdir;
+                ]))
+           ignore);
       Utils.with_open_process_in executable_file ignore)
 
 type config = { llvm_config : string; llvm_version : string }

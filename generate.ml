@@ -155,6 +155,15 @@ x-ci-accept-failures: [
   if version < 15 then
     Buffer.add_string buffer {|  "debian-13" # libclang-n-dev is not available
 |};
+  if version < 16 then
+    Buffer.add_string buffer {|  "fedora-38" "oraclelinux-8" # clang-devel is not available
+|};
+  if version < 17 then
+    Buffer.add_string buffer {|  "fedora-39" "oraclelinux-9" # clang-devel is not available
+|};
+  if version < 18 then
+    Buffer.add_string buffer {|  "fedora-40" # clang-devel is not available
+|};
   Buffer.add_string buffer {|]
 extra-files: [
 |};

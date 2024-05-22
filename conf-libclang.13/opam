@@ -40,10 +40,13 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
   "debian-12" # libclang-n-dev is not available
   "debian-13" # libclang-n-dev is not available
+  "fedora-38" "oraclelinux-8" # clang-devel is not available
+  "fedora-39" "oraclelinux-9" # clang-devel is not available
+  "fedora-40" # clang-devel is not available
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
-  ["configure.ml" "sha512=1ab38bbb9b1e52f15f5269a7df7dbc73f10e4d1bf55e763bb68173855535bf328dfa7bbe8328615a25b1ef2e60244210aec3646c265d9dace3995499a9b2e143"]
+  ["configure.ml" "sha512=86030d18858ef0bb7b904cb1d4ae5be04999e018de11d1332c1f71f7d4a5708449b548aba5dd6046354b64efb843e535731fd28310a08de44e215494657f1ea0"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 13.0.x)"
 flags: conf
