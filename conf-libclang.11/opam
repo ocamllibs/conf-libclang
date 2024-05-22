@@ -38,6 +38,7 @@ x-ci-accept-failures: [
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
   "macos-homebrew" # llvm@n is not available
+  "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
   "debian-12" # libclang-n-dev is not available
   "debian-13" # libclang-n-dev is not available
   "fedora-38" "oraclelinux-8" # clang-devel is not available

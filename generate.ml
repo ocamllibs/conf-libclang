@@ -146,6 +146,9 @@ x-ci-accept-failures: [
   if version < 12 then
     Buffer.add_string buffer {|  "macos-homebrew" # llvm@n is not available
 |};
+  if version < 14 then
+    Buffer.add_string buffer {|  "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
+|};
   if version < 11 then
     Buffer.add_string buffer {|  "debian-11" # libclang-n-dev is not available
 |};

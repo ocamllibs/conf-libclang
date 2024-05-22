@@ -37,6 +37,7 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
   "freebsd" # no devel/llvm10
   "macos-homebrew" # llvm@n is not available
+  "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
   "debian-11" # libclang-n-dev is not available
   "debian-12" # libclang-n-dev is not available
   "debian-13" # libclang-n-dev is not available
