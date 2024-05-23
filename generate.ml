@@ -24,7 +24,7 @@ let add_ubuntu_depext buffer opam_file_version depext_version ubuntu_version =
   if opam_file_version >= depext_version then
     begin
       let op = if opam_file_version = depext_version then ">=" else "=" in
-      Buffer.add_string buffer (Printf.sprintf {|    ["libclang-%d-dev" "libclang-cpp%d-dev" "llvm-%d-dev"]
+      Buffer.add_string buffer (Printf.sprintf {|  ["libclang-%d-dev" "libclang-cpp%d-dev" "llvm-%d-dev"]
     {os-distribution = "ubuntu" & os-version %s "%s"}
 |} depext_version depext_version depext_version op ubuntu_version);
     end

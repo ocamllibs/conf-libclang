@@ -18,9 +18,9 @@ depends: [
 depexts: [
   ["llvm@12"] {os = "macos"}
   ["llvm12" "clang12"] {os-distribution = "arch"}
-    ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
+  ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
     {os-distribution = "ubuntu" & os-version >= "20.10"}
-    ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
+  ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
     {os-distribution = "ubuntu" & os-version >= "20.04"}
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "11" }
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "10" }

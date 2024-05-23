@@ -18,23 +18,23 @@ depends: [
 depexts: [
   ["llvm@18"] {os = "macos"}
   ["llvm18" "clang18"] {os-distribution = "arch"}
-    ["libclang-18-dev" "libclang-cpp18-dev" "llvm-18-dev"]
+  ["libclang-18-dev" "libclang-cpp18-dev" "llvm-18-dev"]
     {os-distribution = "ubuntu" & os-version >= "24.04"}
-    ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
+  ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"]
     {os-distribution = "ubuntu" & os-version = "23.10"}
-    ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
+  ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev"]
     {os-distribution = "ubuntu" & os-version = "23.04"}
-    ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
+  ["libclang-15-dev" "libclang-cpp15-dev" "llvm-15-dev"]
     {os-distribution = "ubuntu" & os-version = "22.10"}
-    ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
+  ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"]
     {os-distribution = "ubuntu" & os-version = "22.04"}
-    ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"]
+  ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"]
     {os-distribution = "ubuntu" & os-version = "21.10"}
-    ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"]
+  ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"]
     {os-distribution = "ubuntu" & os-version = "21.04"}
-    ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
+  ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
     {os-distribution = "ubuntu" & os-version = "20.10"}
-    ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
+  ["libclang-12-dev" "libclang-cpp12-dev" "llvm-12-dev"]
     {os-distribution = "ubuntu" & os-version = "20.04"}
   ["libclang-18-dev" "libclang-cpp18-dev" "llvm-18-dev"] { os-distribution = "debian" & os-version >= "14" }
   ["libclang-17-dev" "libclang-cpp17-dev" "llvm-17-dev"] { os-distribution = "debian" & os-version = "13" }
