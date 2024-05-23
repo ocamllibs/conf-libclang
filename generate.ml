@@ -60,6 +60,7 @@ let debian_version_table = [
   { debian = 11; version_info = List.map debian_packages [11; 13; 16] };
   { debian = 12; version_info = List.map debian_packages [14; 15; 16] };
   { debian = 13; version_info = List.map debian_packages [15; 16; 17] };
+  { debian = 14; version_info = List.map debian_packages [14; 15; 16; 17; 18] };
 ]
 
 let quote_packages packages =
@@ -114,6 +115,10 @@ depexts: [
   add_ubuntu_depext buffer version 16 "23.04";
   add_ubuntu_depext buffer version 15 "22.10";
   add_ubuntu_depext buffer version 14 "22.04";
+  add_ubuntu_depext buffer version 13 "21.10";
+  add_ubuntu_depext buffer version 13 "21.04";
+  add_ubuntu_depext buffer version 12 "20.10";
+  add_ubuntu_depext buffer version 12 "20.04";
   add_debian_depext buffer version;
   Buffer.add_string buffer {|  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
@@ -153,10 +158,10 @@ x-ci-accept-failures: [
     Buffer.add_string buffer {|  "debian-11" # libclang-n-dev is not available
 |};
   if version < 14 then
-    Buffer.add_string buffer {|  "debian-12" # libclang-n-dev is not available
+    Buffer.add_string buffer {|  "debian-12" "debian-unstable" # libclang-n-dev is not available
 |};
   if version < 15 then
-    Buffer.add_string buffer {|  "debian-13" # libclang-n-dev is not available
+    Buffer.add_string buffer {|  "debian-13" "debian-testing" # libclang-n-dev is not available
 |};
   if version < 16 then
     Buffer.add_string buffer {|  "fedora-38" "oraclelinux-8" # clang-devel is not available

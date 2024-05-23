@@ -39,15 +39,15 @@ x-ci-accept-failures: [
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
   "macos-homebrew" # llvm@n is not available
   "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
-  "debian-12" # libclang-n-dev is not available
-  "debian-13" # libclang-n-dev is not available
+  "debian-12" "debian-unstable" # libclang-n-dev is not available
+  "debian-13" "debian-testing" # libclang-n-dev is not available
   "fedora-38" "oraclelinux-8" # clang-devel is not available
   "fedora-39" "oraclelinux-9" # clang-devel is not available
   "fedora-40" # clang-devel is not available
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
-  ["configure.ml" "sha512=86030d18858ef0bb7b904cb1d4ae5be04999e018de11d1332c1f71f7d4a5708449b548aba5dd6046354b64efb843e535731fd28310a08de44e215494657f1ea0"]
+  ["configure.ml" "sha512=094741c35cb509803bf76307335b86ebb11a01563b3d3cb1a88091856381a553eadbd5dffa272a1fe9ad9c62eefc45cce97d598e575e877f0d5fe1c164b30b91"]
 ]
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 11.0.x)"
 flags: conf

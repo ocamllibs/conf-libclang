@@ -108,7 +108,13 @@ main(int argc, char *argv[])
            ignore);
       Utils.with_open_process_in executable_file ignore)
 
-type config = { llvm_config : string; llvm_version : string }
+type variable = { name : string; value : string }
+
+type config = {
+  llvm_config : string;
+  llvm_version : string;
+  variables : variable list;
+}
 
 let write_config_file config =
   let checksum = Utils.hash_file config.llvm_config in
@@ -118,11 +124,22 @@ let write_config_file config =
            {|opam-version: "2.0"
 file-depends: [ "%s" "%s" ]
 variables {
-    config: "%s"
-    version: "%s"
-}
 |}
-           config.llvm_config checksum config.llvm_config config.llvm_version))
+           config.llvm_config checksum);
+      let variables =
+        [
+          { name = "config"; value = config.llvm_config };
+          { name = "version"; value = config.llvm_version };
+        ]
+        @ config.variables
+      in
+      variables
+      |> List.iter (fun { name; value } ->
+             Out_channel.output_string oc
+               (Printf.sprintf {|  %s: "%s"
+|} name value));
+      Out_channel.output_string oc {|}
+|})
 
 let check_version maximum_version find_llvm_config =
   match find_llvm_config () with
@@ -136,7 +153,19 @@ let check_version maximum_version find_llvm_config =
           let version_major = Scanf.sscanf llvm_version "%d." Fun.id in
           if version_major <= maximum_version then
             match check_llvm_usability version_major llvm_config with
-            | () -> Some { llvm_config; llvm_version }
+            | () ->
+                let variables =
+                  match version_major with
+                  | 14 ->
+                      [
+                        {
+                          name = "clangml460_configure_options";
+                          value = "--with-llvm-version=14.0.0";
+                        };
+                      ]
+                  | _ -> []
+                in
+                Some { llvm_config; llvm_version; variables }
             | exception Failure _ -> None
           else None)
   | _ -> None
