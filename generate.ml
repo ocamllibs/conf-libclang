@@ -119,6 +119,10 @@ depexts: [
   add_ubuntu_depext buffer version 13 "21.04";
   add_ubuntu_depext buffer version 12 "20.10";
   add_ubuntu_depext buffer version 12 "20.04";
+  if version = 11 then
+    add_ubuntu_depext buffer 11 11 "20.04";
+  if version = 10 then
+    add_ubuntu_depext buffer 10 10 "20.04";
   add_debian_depext buffer version;
   Buffer.add_string buffer {|  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]

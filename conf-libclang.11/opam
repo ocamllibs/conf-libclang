@@ -17,6 +17,8 @@ depends: [
 ]
 depexts: [
   ["llvm11" "clang11"] {os-distribution = "arch"}
+  ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"]
+    {os-distribution = "ubuntu" & os-version >= "20.04"}
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "11" }
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}

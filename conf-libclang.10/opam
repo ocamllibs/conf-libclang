@@ -17,6 +17,8 @@ depends: [
 ]
 depexts: [
   ["llvm10" "clang10"] {os-distribution = "arch"}
+  ["libclang-10-dev" "libclang-cpp10-dev" "llvm-10-dev"]
+    {os-distribution = "ubuntu" & os-version >= "20.04"}
   ["libclang-7-dev" "llvm-7-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
