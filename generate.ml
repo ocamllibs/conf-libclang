@@ -229,15 +229,22 @@ x-ci-accept-failures: [
   if version < 13 then
     Buffer.add_string buffer {|  "oraclelinux-9" # clang-devel is not available
 |};
-  Buffer.add_string buffer {|]
-extra-files: [
-|};
-  let add_extra_file filename hash =
-    Buffer.add_string buffer (Printf.sprintf {|  ["%s" "%s"]
-|} filename hash) in
-  add_extra_file utils_ml infos.utils_ml_hash;
-  add_extra_file configure_ml infos.configure_ml_hash;
   Buffer.add_string buffer (Printf.sprintf {|]
+extra-source "configure.sh": {
+  src:
+    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/configure.ml"
+  checksum:
+    "%s"
+}
+|} infos.configure_ml_hash);
+  Buffer.add_string buffer (Printf.sprintf {|]
+extra-source "configure.sh": {
+  src:
+    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/utils.ml"
+  checksum:
+    "%s"
+}|} infos.utils_ml_hash);
+  Buffer.add_string buffer (Printf.sprintf {|
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= %d.0.x)"
 flags: conf
 |} version);
@@ -247,13 +254,7 @@ flags: conf
 let generate infos version =
   let package_dir = Printf.sprintf "conf-libclang.%d" version in
   let opam_file = Filename.concat package_dir "opam" in
-  let files_dir = Filename.concat package_dir "files" in
-  let pkg_utils_ml = Filename.concat files_dir utils_ml in
-  let pkg_configure_ml = Filename.concat files_dir configure_ml in
   mkdir_noerr package_dir;
-  mkdir_noerr files_dir;
-  Utils.with_open_process_in (Filename.quote_command "cp" [utils_ml; pkg_utils_ml]) ignore;
-  Utils.with_open_process_in (Filename.quote_command "cp" [configure_ml; pkg_configure_ml]) ignore;
   generate_opam_file infos opam_file version
   
 let () =
