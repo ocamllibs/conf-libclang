@@ -230,14 +230,14 @@ x-ci-accept-failures: [
     Buffer.add_string buffer {|  "oraclelinux-9" # clang-devel is not available
 |};
   Buffer.add_string buffer (Printf.sprintf {|]
-extra-source "configure.sh": {
+extra-source "configure.sh" {
   src:
     "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/configure.ml"
   checksum:
     "%s"
 }|} infos.configure_ml_hash);
   Buffer.add_string buffer (Printf.sprintf {|
-extra-source "utils.ml": {
+extra-source "utils.ml" {
   src:
     "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/utils.ml"
   checksum:
