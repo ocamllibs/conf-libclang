@@ -83,6 +83,21 @@ let add_debian_depext buffer version : unit =
 |}
           (quote_packages packages) version))
 
+let add_oraclelinux_depext buffer clang_version ol_version =
+  Buffer.add_string buffer (Printf.sprintf {|  ["clang-devel-%s" "llvm-devel-%s" "llvm-static-%s" "zlib-devel"]
+    {os-distribution = "ol" & os-version = "%d"}
+|} clang_version clang_version clang_version ol_version)
+
+let add_fedora_depext buffer clang_version =
+  Buffer.add_string buffer (Printf.sprintf {|  ["clang%d-devel" "llvm%d-devel" "llvm%d-static" "zlib-devel"]
+    {os-distribution = "fedora"}
+|} clang_version clang_version clang_version)
+
+let add_fedora_depext_cstr buffer clang_version fedora_version =
+  Buffer.add_string buffer (Printf.sprintf {|  ["clang%d-devel" "llvm%d-devel" "llvm%d-static" "zlib-devel"]
+    {os-distribution = "fedora" & os-version = "%d"}
+|} clang_version clang_version clang_version fedora_version)
+
 let generate_opam_file infos opam_file version =
   let buffer = Buffer.create 1024 in
   Buffer.add_string buffer (Printf.sprintf {|opam-version: "2.0"
@@ -124,13 +139,60 @@ depexts: [
   if version = 10 then
     add_ubuntu_depext buffer 10 10 "20.04";
   add_debian_depext buffer version;
+  if version = 10 then
+    add_oraclelinux_depext buffer "10.0.1" 8;
+  if version = 11 then
+    add_oraclelinux_depext buffer "11.0.1" 8;
+  if version = 12 then
+    add_oraclelinux_depext buffer "12.0.1" 8;
+  if version = 13 then
+    begin
+      add_oraclelinux_depext buffer "13.0.1" 8;
+      add_oraclelinux_depext buffer "13.0.1" 9;
+    end;
+  if version = 15 then
+    begin
+      add_oraclelinux_depext buffer "15.0.7" 8;
+      add_oraclelinux_depext buffer "15.0.7" 9;
+    end;
+  if version = 16 then
+    begin
+      add_oraclelinux_depext buffer "16.0.6" 8;
+      add_oraclelinux_depext buffer "16.0.6" 9;
+    end;
+  if version = 17 then
+    begin
+      add_oraclelinux_depext buffer "17.0.6" 8;
+      add_oraclelinux_depext buffer "17.0.6" 9;
+    end;
+  if version >= 18 then
+    Buffer.add_string buffer {|  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
+    {os-distribution = "ol" & os-version >= "8"}
+|};
+  if version >= 11 && version <= 14 then
+    add_fedora_depext buffer version;
+  if version >= 15 then
+    begin
+      add_fedora_depext_cstr buffer 15 38;
+      if version = 15 then
+        begin
+          add_fedora_depext_cstr buffer 15 39;
+          add_fedora_depext_cstr buffer 15 40;
+        end;
+    end;
+  if version >= 16 then
+    begin
+      add_fedora_depext_cstr buffer 16 39;
+      if version = 16 then
+        add_fedora_depext_cstr buffer 16 40;
+    end;
+  if version >= 17 then
+    add_fedora_depext_cstr buffer 17 40;
   Buffer.add_string buffer {|  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
   ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
     {os-distribution = "fedora"}
-  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
-    {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
 |};
@@ -167,14 +229,11 @@ x-ci-accept-failures: [
   if version < 15 then
     Buffer.add_string buffer {|  "debian-13" "debian-testing" # libclang-n-dev is not available
 |};
-  if version < 16 then
-    Buffer.add_string buffer {|  "fedora-38" "oraclelinux-8" # clang-devel is not available
+  if version < 11 then
+    Buffer.add_string buffer {|  "fedora-38" "fedora-39" "fedora-40" # clang-devel is not available
 |};
-  if version < 17 then
-    Buffer.add_string buffer {|  "fedora-39" "oraclelinux-9" # clang-devel is not available
-|};
-  if version < 18 then
-    Buffer.add_string buffer {|  "fedora-40" # clang-devel is not available
+  if version < 13 then
+    Buffer.add_string buffer {|  "oraclelinux-9" # clang-devel is not available
 |};
   Buffer.add_string buffer {|]
 extra-files: [

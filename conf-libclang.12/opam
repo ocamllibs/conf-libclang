@@ -24,13 +24,15 @@ depexts: [
     {os-distribution = "ubuntu" & os-version >= "20.04"}
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "11" }
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev"] { os-distribution = "debian" & os-version = "10" }
+  ["clang-devel-12.0.1" "llvm-devel-12.0.1" "llvm-static-12.0.1" "zlib-devel"]
+    {os-distribution = "ol" & os-version = "8"}
+  ["clang12-devel" "llvm12-devel" "llvm12-static" "zlib-devel"]
+    {os-distribution = "fedora"}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
   ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
     {os-distribution = "fedora"}
-  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
-    {os-distribution = "ol" & os-version >= "8"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
   ["devel/llvm12"] {os = "freebsd"}
@@ -45,9 +47,7 @@ x-ci-accept-failures: [
   "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
   "debian-12" "debian-unstable" # libclang-n-dev is not available
   "debian-13" "debian-testing" # libclang-n-dev is not available
-  "fedora-38" "oraclelinux-8" # clang-devel is not available
-  "fedora-39" "oraclelinux-9" # clang-devel is not available
-  "fedora-40" # clang-devel is not available
+  "oraclelinux-9" # clang-devel is not available
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
