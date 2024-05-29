@@ -29,16 +29,12 @@ depexts: [
   ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"] { os-distribution = "debian" & os-version = "11" }
   ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-devel-13.0.1" "llvm-devel-13.0.1" "llvm-static-13.0.1" "zlib-devel"]
-    {os-distribution = "ol" & os-version = "8"}
-  ["clang-devel-13.0.1" "llvm-devel-13.0.1" "llvm-static-13.0.1" "zlib-devel"]
-    {os-distribution = "ol" & os-version = "9"}
-  ["clang13-devel" "llvm13-devel" "llvm13-static" "zlib-devel"]
+    {os-distribution = "ol" & os-version >= 8}
+  ["clang13-devel" "llvm13-devel" "llvm13-static" "zlib-devel" "redhat-rpm-config"]
     {os-distribution = "fedora"}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
-  ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
   ["devel/llvm13"] {os = "freebsd"}

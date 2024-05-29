@@ -21,12 +21,10 @@ depexts: [
     {os-distribution = "ubuntu" & os-version >= "20.04"}
   ["libclang-7-dev" "llvm-7-dev"] { os-distribution = "debian" & os-version = "10" }
   ["clang-devel-10.0.1" "llvm-devel-10.0.1" "llvm-static-10.0.1" "zlib-devel"]
-    {os-distribution = "ol" & os-version = "8"}
+    {os-distribution = "ol" & os-version >= 8 & os-version < 9}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
-  ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
 ]

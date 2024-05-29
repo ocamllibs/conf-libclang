@@ -32,13 +32,13 @@ depexts: [
   ["libclang-14-dev" "libclang-cpp14-dev" "llvm-14-dev"] { os-distribution = "debian" & os-version = "12" }
   ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"] { os-distribution = "debian" & os-version = "11" }
   ["libclang-13-dev" "libclang-cpp13-dev" "llvm-13-dev"] { os-distribution = "debian" & os-version = "10" }
-  ["clang14-devel" "llvm14-devel" "llvm14-static" "zlib-devel"]
+  ["clang-devel-14.0.6" "llvm-devel-14.0.6" "llvm-static-14.0.6" "zlib-devel"]
+    {os-distribution = "ol" & os-version >= 8}
+  ["clang14-devel" "llvm14-devel" "llvm14-static" "zlib-devel" "redhat-rpm-config"]
     {os-distribution = "fedora"}
   ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
-  ["clang-devel" "llvm-devel" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
   ["sys-devel/clang"] {os-distribution = "gentoo"}
   ["devel/llvm14"] {os = "freebsd"}
@@ -51,6 +51,7 @@ x-ci-accept-failures: [
   "alpine-3.16" # unavailable system package 'llvm-dev'
   "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
   "debian-13" "debian-testing" # libclang-n-dev is not available
+  "fedora-40" # clang-devel is not available
 ]
 extra-files: [
   ["utils.ml" "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"]
