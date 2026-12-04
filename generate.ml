@@ -1,4 +1,25 @@
+(* Generates conf-libclang.N/opam for N in [min_version, max_version].
+
+   conf-libclang.N must install the development packages of the newest
+   LLVM/Clang release <= N that the system provides. For each distribution,
+   we describe which LLVM major versions are packaged in each release
+   (surveyed in the official images, see README.md), and each release gets
+   the newest available version <= N. *)
+
 open Stdcompat
+
+let min_version = 10
+
+let max_version = 23
+
+(* Tag of this repository where configure.ml and utils.ml are fetched by
+   extra-source: it should be pushed before submitting the opam files. *)
+let source_tag = "opam.2026-12-04"
+
+let source_url filename =
+  Printf.sprintf
+    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/%s/%s"
+    source_tag filename
 
 type infos = {
     utils_ml_hash: string;
@@ -16,91 +37,267 @@ let get_infos () : infos = {
 
 let mkdir_noerr path =
   try
-    Sys.mkdir path 0x755
+    Sys.mkdir path 0o755
   with Sys_error _ ->
     ()
 
-let add_ubuntu_depext buffer opam_file_version depext_version ubuntu_version =
-  if opam_file_version >= depext_version then
-    begin
-      let op = if opam_file_version = depext_version then ">=" else "=" in
-      Buffer.add_string buffer (Printf.sprintf {|  ["libclang-%d-dev" "libclang-cpp%d-dev" "llvm-%d-dev"]
-    {os-distribution = "ubuntu" & os-version %s "%s"}
-|} depext_version depext_version depext_version op ubuntu_version);
-    end
-
-type version_info = {
-  clang : int;
-  packages : string list;
+(* A release of a distribution: [os_version] is the lower bound of the
+   os-version values it covers (it covers every os-version up to the next
+   release; the last release covers every newer os-version). [os_version] is
+   [None] for rolling distributions. *)
+type release = {
+  os_version : string option;
+  ci : string list; (* names of the opam-repository CI platforms *)
+  available : int list; (* LLVM major versions with all needed packages *)
+  default : int option; (* version of the unversioned packages, if needed *)
 }
 
-let find_last_version_available upperbound list =
-  match List.filter (fun info -> info.clang <= upperbound) list with
-  | [] -> None
-  | hd :: tl ->
-    let max_version =
-      List.fold_left (fun info info' -> if info.clang > info'.clang then info else info') hd tl in
-    Some max_version.packages
-
-type debian_version_info = {
-  debian : int;
-  version_info : version_info list;
+type distribution = {
+  filter : string; (* opam filter selecting the distribution *)
+  releases : release list; (* oldest first *)
+  packages : release -> int -> string list;
 }
 
-let debian_packages version =
-  { clang = version;
-    packages = List.map (fun pattern -> Printf.sprintf pattern version)
-        ["libclang-%d-dev"; "libclang-cpp%d-dev"; "llvm-%d-dev"] }
+let release ?os_version ?(ci = []) ?default available =
+  { os_version; ci; available; default }
 
-let debian_version_table = [
-  { debian = 10; version_info = [
-    { clang = 7; packages = ["libclang-7-dev"; "llvm-7-dev"] };
-    debian_packages 11;
-    debian_packages 13]};
-  { debian = 11; version_info = List.map debian_packages [11; 13; 16] };
-  { debian = 12; version_info = List.map debian_packages [14; 15; 16] };
-  { debian = 13; version_info = List.map debian_packages [15; 16; 17] };
-  { debian = 14; version_info = List.map debian_packages [14; 15; 16; 17; 18] };
-]
+let range first last = List.init (last - first + 1) (fun i -> first + i)
+
+let best_available upperbound (release : release) : int option =
+  List.fold_left (fun best version ->
+    if version <= upperbound then
+      match best with
+      | Some best when best >= version -> Some best
+      | _ -> Some version
+    else best) None release.available
 
 let quote_packages packages =
-  String.concat " " (List.map (fun package -> Printf.sprintf {|"%s"|} package) packages)
+  String.concat " " (List.map (Printf.sprintf {|"%s"|}) packages)
 
-let add_debian_depext buffer version : unit =
-  let versions =
-    List.map (fun info -> info.debian, find_last_version_available version info.version_info)
-      (List.sort (fun v v' -> compare v'.debian v.debian) debian_version_table) in
-  match versions with
-  | [] -> assert false
-  | (max_version, packages) :: tl ->
+(* Debian and Ubuntu: clang-N is needed by clang's CMake config files
+   (ClangTargets.cmake checks that the executables exist), and libclang-cppN-dev
+   exists since LLVM 10. *)
+let deb_packages _release version =
+  [Printf.sprintf "libclang-%d-dev" version] @
+  (if version >= 10 then [Printf.sprintf "libclang-cpp%d-dev" version]
+   else []) @
+  [Printf.sprintf "llvm-%d-dev" version; Printf.sprintf "clang-%d" version]
+
+let ubuntu = {
+  filter = {|os-distribution = "ubuntu"|};
+  packages = deb_packages;
+  releases = [
+    release ~os_version:"20.04" ~ci:["ubuntu-20.04"] (range 7 12 @ [18]);
+    release ~os_version:"20.10" (range 8 11);
+    release ~os_version:"21.04" [9; 11; 12];
+    release ~os_version:"21.10" [9; 11; 12; 13];
+    release ~os_version:"22.04" ~ci:["ubuntu-22.04"] (range 11 15);
+    release ~os_version:"22.10" [11; 13; 14; 15];
+    release ~os_version:"23.04" (range 13 16);
+    release ~os_version:"23.10" (range 13 17);
+    release ~os_version:"24.04" ~ci:["ubuntu-24.04"] (range 14 20);
+    release ~os_version:"24.10" (range 14 19);
+    release ~os_version:"25.04" ([14; 15] @ range 17 20);
+    release ~os_version:"25.10" ~ci:["ubuntu-25.10"] (14 :: range 17 21);
+    release ~os_version:"26.04" ~ci:["ubuntu-26.04"] (range 17 22);
+  ]
+}
+
+(* debian-testing and debian-unstable have no VERSION_ID: their os-version
+   (e.g. "forky/sid") is greater than any number. *)
+let debian = {
+  filter = {|os-distribution = "debian"|};
+  packages = (fun release version ->
+    if version = 7 then ["libclang-7-dev"; "llvm-7-dev"; "clang-7"]
+    else deb_packages release version);
+  releases = [
+    release ~os_version:"10" [7; 11; 13];
+    release ~os_version:"11" ~ci:["debian-11"] [9; 11; 13; 16; 19; 22];
+    release ~os_version:"12" ~ci:["debian-12"] [13; 14; 15; 16; 19; 22];
+    release ~os_version:"13" ~ci:["debian-13"] [17; 18; 19; 22];
+    release ~os_version:"14" ~ci:["debian-testing"; "debian-unstable"]
+      [21; 22; 23];
+  ]
+}
+
+(* Fedora ships the current version as clang-devel and older ones as
+   clangN-devel (compat packages). The CMake config files of clang15-devel
+   are broken (ClangTargets.cmake references the missing diagtool), but
+   configure does not use them. *)
+let fedora = {
+  filter = {|os-distribution = "fedora"|};
+  packages = (fun release version ->
+    (if Some version = release.default then
+       ["clang-devel"; "llvm-devel"; "llvm-static"]
+     else
+       [Printf.sprintf "clang%d-devel" version;
+        Printf.sprintf "llvm%d-devel" version;
+        Printf.sprintf "llvm%d-static" version]) @
+    ["zlib-devel"; "redhat-rpm-config"]);
+  releases = [
+    release ~os_version:"41" ~ci:["fedora-41"] ~default:19
+      [13; 15; 17; 18; 19];
+    release ~os_version:"42" ~ci:["fedora-42"] ~default:20
+      [13; 15; 17; 18; 19; 20];
+    release ~os_version:"43" ~ci:["fedora-43"] ~default:21
+      ([13; 15] @ range 17 21);
+    release ~os_version:"44" ~ci:["fedora-44"] ~default:22
+      ([13; 15] @ range 17 22);
+    release ~os_version:"45" ~ci:["fedora-45"] ~default:23
+      (15 :: range 18 23);
+  ]
+}
+
+(* Oracle Linux and CentOS Stream ship every LLVM version under the same
+   package names (clang-devel, llvm-devel, llvm-static). dnf can install a
+   given major version (e.g. "clang-devel(major) = 18"), but opam checks that
+   depexts are installed with "rpm -q --whatprovides", which rejects such
+   names: only the newest version, installed by default, is reachable. *)
+let rhel_packages _release _version =
+  ["clang-devel"; "llvm-devel"; "llvm-static"; "zlib-devel"]
+
+let oraclelinux = {
+  filter = {|os-distribution = "ol"|};
+  packages = rhel_packages;
+  releases = [
+    release ~os_version:"8"
+      ~ci:["oraclelinux-8"; "oraclelinux-9"; "oraclelinux-10"] [22];
+  ]
+}
+
+let centos = {
+  filter = {|os-distribution = "centos"|};
+  packages = rhel_packages;
+  releases = [release ~os_version:"9" ~ci:["centos-9"; "centos-10"] [23]];
+}
+
+(* clang's CMake config files need llvmN-static, llvmN-gtest (since 17) and
+   clangN-extra-tools. *)
+let alpine = {
+  filter = {|os-distribution = "alpine"|};
+  packages = (fun _release version ->
+    List.map (fun f -> f version)
+      [Printf.sprintf "clang%d-dev"; Printf.sprintf "clang%d-static";
+       Printf.sprintf "clang%d-extra-tools"; Printf.sprintf "llvm%d-dev";
+       Printf.sprintf "llvm%d-static"] @
+    (if version >= 17 then [Printf.sprintf "llvm%d-gtest" version] else []));
+  releases = [
+    release ~os_version:"3.20" ~ci:["alpine-3.20"] (range 15 18);
+    release ~os_version:"3.21" ~ci:["alpine-3.21"] (range 15 19);
+    release ~os_version:"3.22" ~ci:["alpine-3.22"] (range 15 20);
+    release ~os_version:"3.23" ~ci:["alpine-3.23"] (16 :: range 18 21);
+    release ~os_version:"3.24" ~ci:["alpine-3.24"] [16; 18; 20; 21; 22];
+  ]
+}
+
+let opensuse_packages zlib _release version =
+  [Printf.sprintf "clang%d-devel" version; Printf.sprintf "llvm%d-devel" version;
+   zlib]
+
+let opensuse_leap = {
+  filter = {|os-distribution = "opensuse-leap"|};
+  packages = (fun release version ->
+    let zlib =
+      if release.os_version = Some "15.6" then "zlib-devel"
+      else "zlib-ng-compat-devel" in
+    opensuse_packages zlib release version);
+  releases = [
+    (* clang11-devel is not installable (needs clang-tools = 11.0.1) *)
+    release ~os_version:"15.6" ~ci:["opensuse-15.6"] [13; 14; 15; 17; 19];
+    release ~os_version:"16.0" ~ci:["opensuse-16.0"] [15; 17; 19; 21];
+  ]
+}
+
+let opensuse_tumbleweed = {
+  filter = {|os-distribution = "opensuse-tumbleweed"|};
+  packages = opensuse_packages "zlib-ng-compat-devel";
+  releases = [release ~ci:["opensuse-tumbleweed"] (range 18 23)];
+}
+
+(* llvm and clang are the current version (23), older ones are llvmN and
+   clangN. *)
+let arch = {
+  filter = {|os-distribution = "arch"|};
+  packages = (fun release version ->
+    if Some version = release.default then ["llvm"; "clang"]
+    else [Printf.sprintf "llvm%d" version; Printf.sprintf "clang%d" version]);
+  releases = [release ~ci:["archlinux"] ~default:23 (range 20 23)];
+}
+
+(* llvm@N formulae for N < 14 have been removed. llvm@23 is an alias of the
+   current llvm formula. *)
+let homebrew = {
+  filter = {|os-distribution = "homebrew" & os = "macos"|};
+  packages = (fun _release version -> [Printf.sprintf "llvm@%d" version]);
+  releases = [release ~ci:["macos-homebrew"] (range 14 23)];
+}
+
+(* libclang is in the clang-N port. *)
+let macports = {
+  filter = {|os-distribution = "macports" & os = "macos"|};
+  packages = (fun _release version ->
+    [Printf.sprintf "llvm-%d" version; Printf.sprintf "clang-%d" version]);
+  releases = [release (range 11 23)];
+}
+
+(* devel/llvm11 has expired and devel/llvm13 expires on 2026-12-25. *)
+let freebsd = {
+  filter = {|os = "freebsd"|};
+  packages = (fun _release version -> [Printf.sprintf "devel/llvm%d" version]);
+  releases = [release ~ci:["freebsd"] (12 :: range 14 23)];
+}
+
+let distributions = [
+  homebrew; macports; arch; ubuntu; debian; fedora; oraclelinux; centos;
+  alpine; opensuse_leap; opensuse_tumbleweed; freebsd;
+]
+
+let version_filter releases first last_index =
+  let lower =
+    Option.map (Printf.sprintf {|os-version >= "%s"|}) first.os_version in
+  let upper =
+    match List.nth_opt releases (last_index + 1) with
+    | None -> None
+    | Some next ->
+        Option.map (Printf.sprintf {|os-version < "%s"|}) next.os_version in
+  List.filter_map Fun.id [lower; upper]
+
+(* Consecutive releases that select the same packages are grouped in a
+   single depext. *)
+let add_distribution_depexts buffer version distribution =
+  let choices =
+    List.mapi (fun index release ->
+      index, release,
+      Option.map (distribution.packages release)
+        (best_available version release))
+      distribution.releases in
+  let rec group accu choices =
+    match choices with
+    | [] -> List.rev accu
+    | (index, release, packages) :: tl ->
+        match accu with
+        | (first, _, packages') :: accu' when packages = packages' ->
+            group ((first, index, packages) :: accu') tl
+        | _ -> group ((release, index, packages) :: accu) tl in
+  group [] choices |> List.iter (fun (first, last_index, packages) ->
     packages |> Option.iter (fun packages ->
-      Printf.bprintf buffer {|  [%s] { os-distribution = "debian" & os-version >= "%d" }
-|}
-        (quote_packages packages) max_version);
-    tl |> List.iter (fun (version, packages) ->
-      packages |> Option.iter (fun packages ->
-        Printf.bprintf buffer {|  [%s] { os-distribution = "debian" & os-version = "%d" }
-|}
-          (quote_packages packages) version))
+      let filter =
+        String.concat " & "
+          (distribution.filter ::
+           version_filter distribution.releases first last_index) in
+      Printf.bprintf buffer "  [%s]\n    {%s}\n" (quote_packages packages)
+        filter))
 
-let add_oraclelinux_depext buffer clang_version ol_version =
-  Buffer.add_string buffer (Printf.sprintf {|  ["clang-devel-%s" "llvm-devel-%s" "llvm-static-%s" "zlib-devel"]
-    {os-distribution = "ol" & %s}
-|} clang_version clang_version clang_version ol_version)
-
-let add_fedora_depext buffer clang_version =
-  Buffer.add_string buffer (Printf.sprintf {|  ["clang%d-devel" "llvm%d-devel" "llvm%d-static" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora"}
-|} clang_version clang_version clang_version)
-
-let add_fedora_depext_cstr buffer clang_version fedora_version =
-  Buffer.add_string buffer (Printf.sprintf {|  ["clang%d-devel" "llvm%d-devel" "llvm%d-static" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora" & os-version = "%d"}
-|} clang_version clang_version clang_version fedora_version)
+let accept_failures version =
+  List.concat_map (fun distribution ->
+    List.concat_map (fun release ->
+      match best_available version release with
+      | None -> release.ci
+      | Some _ -> []) distribution.releases) distributions
 
 let generate_opam_file infos opam_file version =
   let buffer = Buffer.create 1024 in
-  Buffer.add_string buffer (Printf.sprintf {|opam-version: "2.0"
+  Printf.bprintf buffer {|opam-version: "2.0"
 maintainer: "Thierry Martinez <martinez@nsup.org>"
 authors: "The LLVM team"
 homepage: "http://llvm.org"
@@ -118,135 +315,36 @@ depends: [
   "stdcompat" {build & >= "19"}
 ]
 depexts: [
-|} version);
-  if version >= 12 then
-    (* brew: llvm@9 and llvm@11 are disabled and llvm@10 does not exist *)
-    Buffer.add_string buffer (Printf.sprintf {|  ["llvm@%d"] {os = "macos"}
-|} version);
-  Buffer.add_string buffer (Printf.sprintf {|  ["llvm%d" "clang%d"] {os-distribution = "arch"}
-|} version version);
-  add_ubuntu_depext buffer version 18 "24.04";
-  add_ubuntu_depext buffer version 17 "23.10";
-  add_ubuntu_depext buffer version 16 "23.04";
-  add_ubuntu_depext buffer version 15 "22.10";
-  add_ubuntu_depext buffer version 14 "22.04";
-  add_ubuntu_depext buffer version 13 "21.10";
-  add_ubuntu_depext buffer version 13 "21.04";
-  add_ubuntu_depext buffer version 12 "20.10";
-  add_ubuntu_depext buffer version 12 "20.04";
-  if version = 11 then
-    add_ubuntu_depext buffer 11 11 "20.04";
-  if version = 10 then
-    add_ubuntu_depext buffer 10 10 "20.04";
-  add_debian_depext buffer version;
-  if version = 10 then
-    add_oraclelinux_depext buffer "10.0.1" "os-version >= 8 & os-version < 9";
-  if version = 11 then
-    add_oraclelinux_depext buffer "11.0.1" "os-version >= 8 & os-version < 9";
-  if version = 12 then
-    add_oraclelinux_depext buffer "12.0.1" "os-version >= 8 & os-version < 9";
-  if version = 13 then
-    add_oraclelinux_depext buffer "13.0.1" "os-version >= 8";
-  if version = 14 then
-    add_oraclelinux_depext buffer "14.0.6" "os-version >= 8";
-  if version = 15 then
-    add_oraclelinux_depext buffer "15.0.7" "os-version >= 8";
-  if version = 16 then
-    add_oraclelinux_depext buffer "16.0.6" "os-version >= 8";
-  if version = 17 then
-    add_oraclelinux_depext buffer "17.0.6" "os-version >= 8";
-  if version >= 18 then
-    Buffer.add_string buffer {|  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
-    {os-distribution = "ol" & os-version >= "8"}
-|};
-  if version >= 11 && version <= 14 then
-    add_fedora_depext buffer version;
-  if version >= 15 then
-    begin
-      add_fedora_depext_cstr buffer 15 38;
-      if version = 15 then
-        begin
-          add_fedora_depext_cstr buffer 15 39;
-          add_fedora_depext_cstr buffer 15 40;
-        end;
-    end;
-  if version >= 16 then
-    begin
-      add_fedora_depext_cstr buffer 16 39;
-      if version = 16 then
-        add_fedora_depext_cstr buffer 16 40;
-    end;
-  if version >= 17 then
-    add_fedora_depext_cstr buffer 17 40;
-  Buffer.add_string buffer {|  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
-  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
-    {os-distribution = "centos"}
-  ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
+|} version;
+  List.iter (add_distribution_depexts buffer version) distributions;
+  Buffer.add_string buffer {|  ["libclang-dev" "llvm-dev" "clang"] {
+    (os-family = "debian" | os-family = "ubuntu") &
+    os-distribution != "debian" & os-distribution != "ubuntu"}
   ["llvm-core/clang"] {os-distribution = "gentoo"}
-|};
-  if version >= 11 then
-    begin
-      (* no devel/llvm10 on FreeBSD *)
-      Buffer.add_string buffer (Printf.sprintf {|  ["devel/llvm%d"] {os = "freebsd"}
-|} version);
-    end;
-  Buffer.add_string buffer {|]
+]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
-  "alpine-3.13" # unavailable system package 'llvm-dev'
-  "alpine-3.14" # unavailable system package 'llvm-dev'
-  "alpine-3.15" # unavailable system package 'llvm-dev'
-  "alpine-3.16" # unavailable system package 'llvm-dev'
-  "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
 |};
-  if version < 11 then
-    Buffer.add_string buffer {|  "freebsd" # no devel/llvm10
-|};
-  if version < 12 then
-    Buffer.add_string buffer {|  "macos-homebrew" # llvm@n is not available
-|};
-  if version < 14 then
-    Buffer.add_string buffer {|  "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
-|};
-  if version < 11 then
-    Buffer.add_string buffer {|  "debian-11" # libclang-n-dev is not available
-|};
-  if version < 14 then
-    Buffer.add_string buffer {|  "debian-12" "debian-unstable" # libclang-n-dev is not available
-|};
-  if version < 15 then
-    Buffer.add_string buffer {|  "debian-13" "debian-testing" # libclang-n-dev is not available
-|};
-  if version < 11 then
-    Buffer.add_string buffer {|  "fedora-38" "fedora-39" "fedora-40" # clang-devel is not available
-|};
-  if version = 11 || version = 14 then
-    Buffer.add_string buffer {|  "fedora-40" # clang-devel is not available
-|};
-  if version = 12 then
-    Buffer.add_string buffer {|  "fedora-39" "fedora-40" # clang-devel is not available
-|};
-  if version < 13 then
-    Buffer.add_string buffer {|  "oraclelinux-9" # clang-devel is not available
-|};
-  Buffer.add_string buffer (Printf.sprintf {|]
+  accept_failures version |> List.iter (fun ci ->
+    Printf.bprintf buffer {|  "%s" # no LLVM <= %d available
+|} ci version);
+  Printf.bprintf buffer {|]
 extra-source "configure.ml" {
   src:
-    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/configure.ml"
+    "%s"
   checksum:
     "%s"
-}|} infos.configure_ml_hash);
-  Buffer.add_string buffer (Printf.sprintf {|
+}
 extra-source "utils.ml" {
   src:
-    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/utils.ml"
+    "%s"
   checksum:
     "%s"
-}|} infos.utils_ml_hash);
-  Buffer.add_string buffer (Printf.sprintf {|
-synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= %d.0.x)"
+}
+synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= %d.x)"
 flags: conf
-|} version);
+|} (source_url configure_ml) infos.configure_ml_hash (source_url utils_ml)
+    infos.utils_ml_hash version;
   Out_channel.with_open_text opam_file (fun oc ->
     Buffer.output_buffer oc buffer)
 
@@ -255,9 +353,9 @@ let generate infos version =
   let opam_file = Filename.concat package_dir "opam" in
   mkdir_noerr package_dir;
   generate_opam_file infos opam_file version
-  
+
 let () =
   let infos = get_infos () in
-  for version = 10 to 18 do
+  for version = min_version to max_version do
     generate infos version
   done
