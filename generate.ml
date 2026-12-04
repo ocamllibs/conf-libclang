@@ -182,7 +182,7 @@ depexts: [
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "centos"}
   ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
-  ["sys-devel/clang"] {os-distribution = "gentoo"}
+  ["llvm-core/clang"] {os-distribution = "gentoo"}
 |};
   if version >= 11 then
     begin
