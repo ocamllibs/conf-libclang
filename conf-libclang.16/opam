@@ -40,8 +40,8 @@ depexts: [
     {os-distribution = "debian" & os-version >= "10" & os-version < "11"}
   ["libclang-16-dev" "libclang-cpp16-dev" "llvm-16-dev" "clang-16"]
     {os-distribution = "debian" & os-version >= "11" & os-version < "13"}
-  ["clang15-devel" "llvm15-devel" "llvm15-static" "zlib-devel" "redhat-rpm-config"]
-    {os-distribution = "fedora" & os-version >= "41"}
+  ["clang13-devel" "llvm13-devel" "llvm13-static" "zlib-devel" "redhat-rpm-config"]
+    {os-distribution = "fedora" & os-version >= "41" & os-version < "45"}
   ["clang16-dev" "clang16-static" "clang16-extra-tools" "llvm16-dev" "llvm16-static"]
     {os-distribution = "alpine" & os-version >= "3.20"}
   ["clang15-devel" "llvm15-devel" "zlib-devel"]
@@ -55,6 +55,10 @@ depexts: [
     os-distribution != "debian" & os-distribution != "ubuntu"}
   ["llvm-core/clang"] {os-distribution = "gentoo"}
 ]
+post-messages: [
+  "LLVM 15 not used on this system: the CMake files of clang15-devel are broken (ClangTargets.cmake references diagtool, which is not packaged). LLVM 13 is used instead."
+    {os-distribution = "fedora" & os-version >= "41" & os-version < "45"}
+]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
   "archlinux" # no LLVM <= 16 available
@@ -62,6 +66,7 @@ x-ci-accept-failures: [
   "debian-13" # no LLVM <= 16 available
   "debian-testing" # no LLVM <= 16 available
   "debian-unstable" # no LLVM <= 16 available
+  "fedora-45" # no LLVM <= 16 available
   "oraclelinux-8" # no LLVM <= 16 available
   "oraclelinux-9" # no LLVM <= 16 available
   "oraclelinux-10" # no LLVM <= 16 available

@@ -22,10 +22,16 @@ depexts: [
     {os-distribution = "ubuntu" & os-version >= "20.04" & os-version < "23.04"}
   ["libclang-11-dev" "libclang-cpp11-dev" "llvm-11-dev" "clang-11"]
     {os-distribution = "debian" & os-version >= "10" & os-version < "12"}
+  ["clang9-devel" "llvm9-devel" "zlib-devel"]
+    {os-distribution = "opensuse-leap" & os-version >= "15.6" & os-version < "16.0"}
   ["libclang-dev" "llvm-dev" "clang"] {
     (os-family = "debian" | os-family = "ubuntu") &
     os-distribution != "debian" & os-distribution != "ubuntu"}
   ["llvm-core/clang"] {os-distribution = "gentoo"}
+]
+post-messages: [
+  "LLVM 11 not used on this system: clang11-devel is not installable (it requires clang-tools = 11.0.1, which is missing). LLVM 9 is used instead."
+    {os-distribution = "opensuse-leap" & os-version >= "15.6" & os-version < "16.0"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
@@ -53,7 +59,6 @@ x-ci-accept-failures: [
   "alpine-3.22" # no LLVM <= 11 available
   "alpine-3.23" # no LLVM <= 11 available
   "alpine-3.24" # no LLVM <= 11 available
-  "opensuse-15.6" # no LLVM <= 11 available
   "opensuse-16.0" # no LLVM <= 11 available
   "opensuse-tumbleweed" # no LLVM <= 11 available
   "freebsd" # no LLVM <= 11 available

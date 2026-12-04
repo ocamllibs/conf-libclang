@@ -1,0 +1,28 @@
+# Common part of the child pipeline _ci/jobs.yml: generate.ml --ci copies
+# this file at the beginning of _ci/jobs.yml, then adds one job per release
+# and per distinct depext choice.
+
+default:
+  tags: [qlf-okd-linux-medium]
+  interruptible: true
+  timeout: 1h
+
+# Artifacts of the generate job of the parent pipeline: the opam repository,
+# opam and configure.
+.artifacts:
+  needs:
+    - pipeline: $PARENT_PIPELINE_ID
+      job: generate
+
+# Compares the tables of generate.ml with the package repositories.
+.survey:
+  extends: .artifacts
+  script:
+    - sh ci/survey.sh
+
+# Installs the depexts of conf-libclang.$N and runs configure.
+.test:
+  extends: .artifacts
+  script:
+    - sh ci/test.sh
+

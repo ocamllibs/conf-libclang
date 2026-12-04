@@ -24,6 +24,8 @@ depexts: [
     {os-distribution = "debian" & os-version >= "10" & os-version < "11"}
   ["libclang-9-dev" "llvm-9-dev" "clang-9"]
     {os-distribution = "debian" & os-version >= "11" & os-version < "12"}
+  ["clang9-devel" "llvm9-devel" "zlib-devel"]
+    {os-distribution = "opensuse-leap" & os-version >= "15.6" & os-version < "16.0"}
   ["libclang-dev" "llvm-dev" "clang"] {
     (os-family = "debian" | os-family = "ubuntu") &
     os-distribution != "debian" & os-distribution != "ubuntu"}
@@ -56,7 +58,6 @@ x-ci-accept-failures: [
   "alpine-3.22" # no LLVM <= 10 available
   "alpine-3.23" # no LLVM <= 10 available
   "alpine-3.24" # no LLVM <= 10 available
-  "opensuse-15.6" # no LLVM <= 10 available
   "opensuse-16.0" # no LLVM <= 10 available
   "opensuse-tumbleweed" # no LLVM <= 10 available
   "freebsd" # no LLVM <= 10 available

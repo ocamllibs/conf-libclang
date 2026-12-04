@@ -56,7 +56,7 @@ depexts: [
     {os-distribution = "fedora" & os-version >= "45"}
   ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
     {os-distribution = "ol" & os-version >= "8"}
-  ["clang18-dev" "clang18-static" "clang18-extra-tools" "llvm18-dev" "llvm18-static" "llvm18-gtest"]
+  ["clang17-dev" "clang17-static" "clang17-extra-tools" "llvm17-dev" "llvm17-static" "llvm17-gtest"]
     {os-distribution = "alpine" & os-version >= "3.20" & os-version < "3.21"}
   ["clang19-dev" "clang19-static" "clang19-extra-tools" "llvm19-dev" "llvm19-static" "llvm19-gtest"]
     {os-distribution = "alpine" & os-version >= "3.21" & os-version < "3.22"}
@@ -78,6 +78,10 @@ depexts: [
     (os-family = "debian" | os-family = "ubuntu") &
     os-distribution != "debian" & os-distribution != "ubuntu"}
   ["llvm-core/clang"] {os-distribution = "gentoo"}
+]
+post-messages: [
+  "LLVM 18 not used on this system: clang18 18.1.6 and llvm18 18.1.8 are inconsistent (ClangConfig.cmake requires LLVM 18.1.6 exactly). LLVM 17 is used instead."
+    {os-distribution = "alpine" & os-version >= "3.20" & os-version < "3.21"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
