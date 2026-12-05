@@ -8,8 +8,12 @@ default:
   timeout: 1h
 
 # Artifacts of the generate job of the parent pipeline: the opam repository,
-# opam and configure.
+# opam and configure. The rules are needed when the parent is a merge
+# request pipeline: jobs without rules get only: [branches, tags], so the
+# child pipeline would have no jobs and could not be created.
 .artifacts:
+  rules:
+    - when: on_success
   needs:
     - pipeline: $PARENT_PIPELINE_ID
       job: generate
