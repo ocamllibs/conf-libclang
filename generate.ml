@@ -482,6 +482,21 @@ let generate_ci () =
   let jobs =
     List.concat_map survey_jobs distributions @
     List.concat_map test_jobs distributions in
+  (* CI_JOBS_FILTER: comma-separated substrings, keeps the jobs whose name
+     contains one of them (e.g. a pipeline variable "survey,test:fedora") *)
+  let jobs =
+    match Sys.getenv_opt "CI_JOBS_FILTER" with
+    | None | Some "" -> jobs
+    | Some filter ->
+        let patterns = String.split_on_char ',' filter in
+        let contains pattern name =
+          let n = String.length pattern and m = String.length name in
+          let rec at i =
+            i + n <= m && (String.sub name i n = pattern || at (i + 1)) in
+          at 0 in
+        List.filter (fun job ->
+          List.exists (fun pattern -> contains pattern job.name) patterns)
+          jobs in
   for version = min_version to max_version do
     generate_test_package version
   done;

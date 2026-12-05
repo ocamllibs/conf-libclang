@@ -17,7 +17,8 @@
 #
 # Distributions change: schedule a weekly pipeline so that the surveys
 # report new or removed LLVM versions. ci/local.sh runs the same jobs with
-# Docker.
+# Docker. The pipeline variable CI_JOBS_FILTER (comma-separated substrings
+# of job names, e.g. "survey,test:fedora-44") restricts the child pipeline.
 
 workflow:
   rules:
