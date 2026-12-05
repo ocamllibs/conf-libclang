@@ -37,7 +37,9 @@ variables:
 generate:
   stage: generate
   tags: [qlf-okd-linux-medium]
-  image: debian:13
+  # Mirror of the official Docker Hub image, see the mirror function of
+  # generate.ml.
+  image: public.ecr.aws/docker/library/debian:13
   interruptible: true
   script:
     - export DEBIAN_FRONTEND=noninteractive

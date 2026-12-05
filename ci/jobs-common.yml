@@ -6,6 +6,11 @@ default:
   tags: [qlf-okd-linux-medium]
   interruptible: true
   timeout: 1h
+  # Image pulls may hit the rate limit of anonymous pulls of the mirrors
+  # (see the mirror function of generate.ml) when all the jobs start.
+  retry:
+    max: 2
+    when: runner_system_failure
 
 # Artifacts of the generate job of the parent pipeline: the opam repository,
 # opam and configure. The rules are needed when the parent is a merge

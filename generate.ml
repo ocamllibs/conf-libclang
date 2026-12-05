@@ -444,6 +444,19 @@ let ints l = String.concat " " (List.map string_of_int l)
 
 let job_name image = String.map (function ':' | '/' -> '-' | c -> c) image
 
+(* The GitLab runners pull anonymously, and the Docker Hub limit of
+   unauthenticated pulls is reached when the child pipeline starts its 150
+   jobs: the images are pulled from mirrors instead (the official images of
+   Docker Hub are mirrored on Amazon ECR Public). Local runs (ci/local.sh)
+   keep the Docker Hub names of jobs.tsv. *)
+let mirror image =
+  let prefix p = String.starts_with ~prefix:p image in
+  if prefix "quay.io/" then image
+  else if prefix "opensuse/" then
+    "registry.opensuse.org/" ^
+      (if String.contains image ':' then image else image ^ ":latest")
+  else "public.ecr.aws/docker/library/" ^ image
+
 let survey_jobs distribution =
   distribution.survey |> Option.to_list |> List.concat_map (fun survey ->
     distribution.releases |> List.concat_map (fun release ->
@@ -507,7 +520,7 @@ let generate_ci () =
     (In_channel.with_open_text "ci/jobs-common.yml" In_channel.input_all);
   jobs |> List.iter (fun job ->
     Printf.bprintf buffer "%S:\n  extends: .%s\n  image: %S\n  variables:\n"
-      job.name job.kind job.image;
+      job.name job.kind (mirror job.image);
     job.variables |> List.iter (fun (name, value) ->
       Printf.bprintf buffer "    %s: %S\n" name value);
     Buffer.add_char buffer '\n');
