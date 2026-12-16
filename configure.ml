@@ -5,7 +5,7 @@ let find_system_llvm_config () : string option =
 
 let find_brew_default_llvm_config () : string option =
   match Utils.line_of_command "brew --prefix" with
-  | prefix -> Some (Filename.concat prefix "opt/llvm/bin/llvm_config")
+  | prefix -> Some (Filename.concat prefix "opt/llvm/bin/llvm-config")
   | exception Failure _ -> None
 
 let list_find_llvm_config_version (version : int) : (unit -> string option) list
@@ -23,6 +23,13 @@ let list_find_llvm_config_version (version : int) : (unit -> string option) list
       "llvm-config-%d-32";
       "llvm-config-mp-%d";
       "llvm-config-mp-%d.0";
+      (* Versioned installation prefixes, not in PATH *)
+      "/usr/lib/llvm%d/bin/llvm-config" (* Arch, Alpine *);
+      "/usr/lib64/llvm%d/bin/llvm-config" (* Fedora, RHEL *);
+      "/usr/lib/llvm/%d/bin/llvm-config" (* Gentoo *);
+      "/usr/lib/llvm-%d/bin/llvm-config" (* Debian, Ubuntu *);
+      "/usr/local/llvm%d/bin/llvm-config" (* FreeBSD *);
+      "/opt/local/libexec/llvm-%d/bin/llvm-config" (* MacPorts *);
     ]
 
 let list_find_brew_llvm_config_version (version : int) :

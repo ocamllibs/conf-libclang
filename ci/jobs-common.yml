@@ -1,0 +1,37 @@
+# Common part of the child pipeline _ci/jobs.yml: generate.ml --ci copies
+# this file at the beginning of _ci/jobs.yml, then adds one job per release
+# and per distinct depext choice.
+
+default:
+  tags: [qlf-okd-linux-medium]
+  interruptible: true
+  timeout: 1h
+  # Image pulls may hit the rate limit of anonymous pulls of the mirrors
+  # (see the mirror function of generate.ml) when all the jobs start.
+  retry:
+    max: 2
+    when: runner_system_failure
+
+# Artifacts of the generate job of the parent pipeline: the opam repository,
+# opam and configure. The rules are needed when the parent is a merge
+# request pipeline: jobs without rules get only: [branches, tags], so the
+# child pipeline would have no jobs and could not be created.
+.artifacts:
+  rules:
+    - when: on_success
+  needs:
+    - pipeline: $PARENT_PIPELINE_ID
+      job: generate
+
+# Compares the tables of generate.ml with the package repositories.
+.survey:
+  extends: .artifacts
+  script:
+    - sh ci/survey.sh
+
+# Installs the depexts of conf-libclang.$N and runs configure.
+.test:
+  extends: .artifacts
+  script:
+    - sh ci/test.sh
+

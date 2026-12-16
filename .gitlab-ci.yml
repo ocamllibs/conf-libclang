@@ -1,0 +1,85 @@
+# Continuous integration on the OKD runners of gitlab.inria.fr
+# (https://gitlab.inria.fr/inria-ci/qlf-okd-gitlab-runner).
+#
+# generate  builds generate.ml, checks that the committed opam files are up
+#           to date and pass opam lint, and prepares _ci/: the child
+#           pipeline (generate.exe --ci), an opam repository with the
+#           packages reduced to their depexts, a static configure and opam.
+# test      runs the child pipeline _ci/jobs.yml, generated from the tables
+#           of generate.ml (one job per release, and per distinct LLVM
+#           version selected by conf-libclang.10 to 23):
+#           - survey:<method>:<image> compares the LLVM versions packaged in
+#             the release with the table (catches out-of-date tables);
+#           - test:<image>:<N> checks that opam selects the expected depexts,
+#             installs them, that configure N finds the expected LLVM
+#             version, and that CMake finds the Clang package (catches wrong
+#             package names, filters and llvm-config locations).
+#
+# Distributions change: schedule a weekly pipeline so that the surveys
+# report new or removed LLVM versions. ci/local.sh runs the same jobs with
+# Docker. The pipeline variable CI_JOBS_FILTER (comma-separated substrings
+# of job names, e.g. "survey,test:fedora-44") restricts the child pipeline.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|api|schedule|trigger|pipeline|chat)$/
+
+stages:
+  - generate
+  - test
+
+variables:
+  OPAM_VERSION: "2.6.1"
+
+generate:
+  stage: generate
+  tags: [qlf-okd-linux-medium]
+  # Mirror of the official Docker Hub image, see the mirror function of
+  # generate.ml.
+  image: public.ecr.aws/docker/library/debian:13
+  interruptible: true
+  script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -qq
+    - >-
+      apt-get install -qq -y --no-install-recommends ca-certificates curl git
+      gcc libc6-dev ocaml-nox ocaml-findlib ocaml-dune libstdcompat-ocaml-dev
+      >/dev/null
+    # The repository is cloned by the helper container as another user.
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - dune build --root . ./generate.exe
+    - ./_build/default/generate.exe --ci
+    - |
+      if [ -n "$(git status --porcelain -- 'conf-libclang.*')" ]; then
+        git status --short -- 'conf-libclang.*'
+        echo "The opam files are not up to date: run dune exec ./generate.exe" >&2
+        exit 1
+      fi
+    - >-
+      curl -sSfL -o _ci/opam
+      https://github.com/ocaml/opam/releases/download/$OPAM_VERSION/opam-$OPAM_VERSION-x86_64-linux
+    - chmod +x _ci/opam
+    # error 46: flagged conf with extra-source, as every conf-libclang.
+    - _ci/opam lint --warnings=-46 conf-libclang.*/opam
+    # Static, to run on every image (glibc and musl).
+    - >-
+      ocamlfind ocamlopt -package unix,stdcompat -linkpkg -ccopt -static
+      -o _ci/configure utils.ml configure.ml
+  artifacts:
+    paths:
+      - _ci/
+    expire_in: 1 week
+
+test:
+  stage: test
+  needs: [generate]
+  trigger:
+    include:
+      - artifact: _ci/jobs.yml
+        job: generate
+    strategy: depend
+  variables:
+    PARENT_PIPELINE_ID: $CI_PIPELINE_ID

@@ -16,45 +16,63 @@ depends: [
   "stdcompat" {build & >= "19"}
 ]
 depexts: [
-  ["llvm10" "clang10"] {os-distribution = "arch"}
-  ["libclang-10-dev" "libclang-cpp10-dev" "llvm-10-dev"]
-    {os-distribution = "ubuntu" & os-version >= "20.04"}
-  ["libclang-7-dev" "llvm-7-dev"] { os-distribution = "debian" & os-version = "10" }
-  ["clang-devel-10.0.1" "llvm-devel-10.0.1" "llvm-static-10.0.1" "zlib-devel"]
-    {os-distribution = "ol" & os-version >= 8 & os-version < 9}
-  ["clang-dev" "llvm-dev" "clang-static"] {os-distribution = "alpine"}
-  ["clang-devel" "llvm-devel" "llvm-static" "zlib-devel"]
-    {os-distribution = "centos"}
-  ["llvm-clang-devel"] {os-family = "suse" | os-family = "opensuse"}
+  ["libclang-10-dev" "libclang-cpp10-dev" "llvm-10-dev" "clang-10"]
+    {os-distribution = "ubuntu" & os-version >= "20.04" & os-version < "21.04"}
+  ["libclang-9-dev" "llvm-9-dev" "clang-9"]
+    {os-distribution = "ubuntu" & os-version >= "21.04" & os-version < "22.04"}
+  ["libclang-7-dev" "llvm-7-dev" "clang-7"]
+    {os-distribution = "debian" & os-version >= "10" & os-version < "11"}
+  ["libclang-9-dev" "llvm-9-dev" "clang-9"]
+    {os-distribution = "debian" & os-version >= "11" & os-version < "12"}
+  ["clang9-devel" "llvm9-devel" "zlib-devel"]
+    {os-distribution = "opensuse-leap" & os-version >= "15.6" & os-version < "16.0"}
+  ["libclang-dev" "llvm-dev" "clang"] {
+    (os-family = "debian" | os-family = "ubuntu") &
+    os-distribution != "debian" & os-distribution != "ubuntu"}
   ["llvm-core/clang"] {os-distribution = "gentoo"}
 ]
 x-ci-accept-failures: [
   "oraclelinux-7" # clang-devel is not available
-  "alpine-3.13" # unavailable system package 'llvm-dev'
-  "alpine-3.14" # unavailable system package 'llvm-dev'
-  "alpine-3.15" # unavailable system package 'llvm-dev'
-  "alpine-3.16" # unavailable system package 'llvm-dev'
-  "opensuse-15.3" # unavailable system package 'llvm-clang-devel'
-  "freebsd" # no devel/llvm10
-  "macos-homebrew" # llvm@n is not available
-  "ubuntu-22.04" "ubuntu-22.10" "ubuntu-23.04" "ubuntu-23.10" "ubuntu-24.04" # libclang-n-dev is not available
-  "debian-11" # libclang-n-dev is not available
-  "debian-12" "debian-unstable" # libclang-n-dev is not available
-  "debian-13" "debian-testing" # libclang-n-dev is not available
-  "fedora-38" "fedora-39" "fedora-40" # clang-devel is not available
-  "oraclelinux-9" # clang-devel is not available
+  "macos-homebrew" # no LLVM <= 10 available
+  "archlinux" # no LLVM <= 10 available
+  "ubuntu-22.04" # no LLVM <= 10 available
+  "ubuntu-24.04" # no LLVM <= 10 available
+  "ubuntu-25.10" # no LLVM <= 10 available
+  "ubuntu-26.04" # no LLVM <= 10 available
+  "debian-12" # no LLVM <= 10 available
+  "debian-13" # no LLVM <= 10 available
+  "debian-testing" # no LLVM <= 10 available
+  "debian-unstable" # no LLVM <= 10 available
+  "fedora-41" # no LLVM <= 10 available
+  "fedora-42" # no LLVM <= 10 available
+  "fedora-43" # no LLVM <= 10 available
+  "fedora-44" # no LLVM <= 10 available
+  "fedora-45" # no LLVM <= 10 available
+  "oraclelinux-8" # no LLVM <= 10 available
+  "oraclelinux-9" # no LLVM <= 10 available
+  "oraclelinux-10" # no LLVM <= 10 available
+  "centos-9" # no LLVM <= 10 available
+  "centos-10" # no LLVM <= 10 available
+  "alpine-3.20" # no LLVM <= 10 available
+  "alpine-3.21" # no LLVM <= 10 available
+  "alpine-3.22" # no LLVM <= 10 available
+  "alpine-3.23" # no LLVM <= 10 available
+  "alpine-3.24" # no LLVM <= 10 available
+  "opensuse-16.0" # no LLVM <= 10 available
+  "opensuse-tumbleweed" # no LLVM <= 10 available
+  "freebsd" # no LLVM <= 10 available
 ]
 extra-source "configure.ml" {
   src:
-    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/configure.ml"
+    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2026-12-04/configure.ml"
   checksum:
-    "sha512=094741c35cb509803bf76307335b86ebb11a01563b3d3cb1a88091856381a553eadbd5dffa272a1fe9ad9c62eefc45cce97d598e575e877f0d5fe1c164b30b91"
+    "sha512=d559c5d99be7398c2da7a7a490ce1511dd00155cf63f011ffa01a006281fb82a6501118cd9ccd79b4fd3be39e53ee51adb4a7a86c83e09ddc0ac819d992857ef"
 }
 extra-source "utils.ml" {
   src:
-    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2024-05-29/utils.ml"
+    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/opam.2026-12-04/utils.ml"
   checksum:
     "sha512=7c6fc56abc8ee9b85b787aaee8b28b54087c4af748b15c3c03de5dbcd253ade2e52930e0b180b883364c7302de000b2f37f9171b687868c7c52b77ced1cb00eb"
 }
-synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 10.0.x)"
+synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= 10.x)"
 flags: conf
