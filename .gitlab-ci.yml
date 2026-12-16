@@ -63,7 +63,7 @@ generate:
       https://github.com/ocaml/opam/releases/download/$OPAM_VERSION/opam-$OPAM_VERSION-x86_64-linux
     - chmod +x _ci/opam
     # error 46: flagged conf with extra-source, as every conf-libclang.
-    - _ci/opam lint --warnings=-46 conf-libclang.*/opam
+    - _ci/opam lint conf-libclang.*/opam
     # Static, to run on every image (glibc and musl).
     - >-
       ocamlfind ocamlopt -package unix,stdcompat -linkpkg -ccopt -static

@@ -17,9 +17,16 @@ dune exec ./generate.exe
 For each distribution, `generate.ml` lists the LLVM major versions packaged
 in each release, and `conf-libclang.N` installs the newest one that is at
 most `N`. Releases with nothing suitable are listed in
-`x-ci-accept-failures`. The `extra-source` files are fetched from the tag
-`source_tag` of this repository: push the tag before submitting the opam
-files.
+`x-ci-accept-failures`. The packages build `configure.ml` and `utils.ml`
+from the GitHub archive of the tag `source_tag` of this repository (their
+`url` section). They are not flagged `conf`: `opam lint` (error 46) forbids
+sources in `conf` packages. When `configure.ml` or `utils.ml` change, push
+a new tag, then set `source_tag` and `source_archive_checksum` in
+`generate.ml` to the tag and to the sha512 of its archive:
+
+```sh
+curl -sL https://github.com/ocamllibs/conf-libclang/archive/refs/tags/TAG.tar.gz | sha512sum
+```
 
 | Distribution | Package names |
 |---|---|
