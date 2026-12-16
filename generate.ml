@@ -20,28 +20,22 @@ let min_version = 10
 
 let max_version = 23
 
-(* Tag of this repository where configure.ml and utils.ml are fetched by
-   extra-source: it should be pushed before submitting the opam files. *)
+(* The packages build configure.ml and utils.ml from the GitHub archive of
+   this tag (the url section). The packages are not flagged "conf": opam lint
+   error 46 forbids sources in conf packages, and opam-repository's CI
+   refuses packages without an url archive. When configure.ml or utils.ml
+   change, push a new tag and update both values: the checksum is the
+   sha512 of the archive, as GitHub serves it (see README.md). *)
 let source_tag = "opam.2026-12-04"
 
-let source_url filename =
+let source_archive_checksum =
+  "sha512=fb96a9d7a65c25410ebbac2802c283c05150db0dc10cbdc4815ad1956d6e5394\
+   ccfe81f8e2823c0c8366585ad6bc02f38586137e46f23bf65866bc874adbccfa"
+
+let source_archive_url =
   Printf.sprintf
-    "https://raw.githubusercontent.com/thierry-martinez/conf-libclang/%s/%s"
-    source_tag filename
-
-type infos = {
-    utils_ml_hash: string;
-    configure_ml_hash: string;
-  }
-
-let utils_ml = "utils.ml"
-
-let configure_ml = "configure.ml"
-
-let get_infos () : infos = {
-    utils_ml_hash = Utils.hash_file utils_ml;
-    configure_ml_hash = Utils.hash_file configure_ml;
-  }
+    "https://github.com/ocamllibs/conf-libclang/archive/refs/tags/%s.tar.gz"
+    source_tag
 
 let rec mkdir_p path =
   if not (Sys.file_exists path) then
@@ -371,13 +365,14 @@ let add_depexts buffer version =
         Printf.bprintf buffer "  \"%s\"\n    {%s}\n" warning filter);
       Buffer.add_string buffer "]\n"
 
-let generate_opam_file infos version =
+let generate_opam_file version =
   let buffer = Buffer.create 1024 in
   Printf.bprintf buffer {|opam-version: "2.0"
 maintainer: "Thierry Martinez <martinez@nsup.org>"
 authors: "The LLVM team"
 homepage: "http://llvm.org"
 bug-reports: "https://github.com/thierry-martinez/conf-libclang"
+dev-repo: "git+https://github.com/ocamllibs/conf-libclang.git"
 license: "MIT"
 build-env: [
   [HOMEBREW_NO_AUTO_UPDATE = "1"]
@@ -399,22 +394,14 @@ depends: [
     Printf.bprintf buffer {|  "%s" # no LLVM <= %d available
 |} ci version);
   Printf.bprintf buffer {|]
-extra-source "configure.ml" {
-  src:
-    "%s"
-  checksum:
-    "%s"
-}
-extra-source "utils.ml" {
+url {
   src:
     "%s"
   checksum:
     "%s"
 }
 synopsis: "Virtual package relying on the installation of llvm and clang libraries (<= %d.x)"
-flags: conf
-|} (source_url configure_ml) infos.configure_ml_hash (source_url utils_ml)
-    infos.utils_ml_hash version;
+|} source_archive_url source_archive_checksum version;
   write_file (Printf.sprintf "conf-libclang.%d/opam" version)
     (Buffer.contents buffer)
 
@@ -533,8 +520,7 @@ let generate_ci () =
   write_file (Filename.concat ci_dir "jobs.tsv") (Buffer.contents tsv)
 
 let () =
-  let infos = get_infos () in
   for version = min_version to max_version do
-    generate_opam_file infos version
+    generate_opam_file version
   done;
   if Array.exists (( = ) "--ci") Sys.argv then generate_ci ()
